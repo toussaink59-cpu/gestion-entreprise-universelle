@@ -1,21 +1,141 @@
+
 "use server";
-import {redirect} from "next/navigation";
-import {createClient} from "@/lib/supabase/server";
-import {isValidCompanyName,readStringField} from "@/lib/security/form-validation";
-import {localeFrom,localePath,postAuthDestination,type Locale} from "@/i18n/locale";
-type ReturnPath="/onboarding"|"/dashboard/entreprises/nouvelle";
-function validLength(s:string){const n=Array.from(s).length;return n>=2&&n<=200;}
-async function create(formData:FormData,path:ReturnPath){
-const locale:Locale=localeFrom(readStringField(formData,"locale"));const dest=path==="/onboarding"?localePath(locale,path):path;
-const legal=(readStringField(formData,"legal_name")??"").trim();if(!legal)redirect(dest+"?error=missing-name");
-const tradeField=readStringField(formData,"trade_name");if(tradeField===null&&formData.has("trade_name"))redirect(dest+"?error=invalid-trade-name");
-const trade=(tradeField??"").trim();
-if(!validLength(legal)||!isValidCompanyName(legal))redirect(dest+"?error=invalid-name");
-if(trade&&(!validLength(trade)||!isValidCompanyName(trade)))redirect(dest+"?error=invalid-trade-name");
-const supabase=await createClient();const {data:{user},error:userError}=await supabase.auth.getUser();if(userError||!user)redirect(localePath(locale,"/login"));
-const {error}=await supabase.rpc("create_company",{p_legal_name:legal,p_trade_name:trade||null,p_country_code:"BF",p_currency:"XOF",p_timezone:"Africa/Ouagadougou"});
-if(error){console.error("create_company failed:",error.code);if(error.code==="22023")redirect(dest+"?error=invalid-company-data");redirect(dest+"?error=creation-failed");}
-redirect(path==="/onboarding"?postAuthDestination(locale,"/dashboard"):"/dashboard");
+
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import {
+  isValidCompanyName,
+  readStringField,
+} from "@/lib/security/form-validation";
+import {
+  localeFrom,
+  localePath,
+  postAuthDestination,
+  type Locale,
+} from "@/i18n/locale";
+
+const ALLOWED_ACTIVITY_CODES = [
+  "btp",
+  "commerce",
+  "projects",
+] as const;
+
+type ActivityCode = (typeof ALLOWED_ACTIVITY_CODES)[number];
+type ReturnPath = "/onboarding" | "/dashboard/entreprises/nouvelle";
+
+function validLength(value: string): boolean {
+  const length = Array.from(value).length;
+  return length >= 2 && length <= 200;
 }
-export async function createCompany(formData:FormData){await create(formData,"/onboarding");}
-export async function createAdditionalCompany(formData:FormData){await create(formData,"/dashboard/entreprises/nouvelle");}
+
+function readActivityCodes(formData: FormData): ActivityCode[] | null {
+  const entries = formData.getAll("activity_codes");
+
+  if (entries.length < 1 || entries.length > 3) {
+    return null;
+  }
+
+  const codes: ActivityCode[] = [];
+
+  for (const entry of entries) {
+    if (
+      typeof entry !== "string" ||
+      !(ALLOWED_ACTIVITY_CODES as readonly string[]).includes(entry)
+    ) {
+      return null;
+    }
+
+    codes.push(entry as ActivityCode);
+  }
+
+  if (new Set(codes).size !== codes.length) {
+    return null;
+  }
+
+  return codes;
+}
+
+async function create(formData: FormData, path: ReturnPath) {
+  const locale: Locale = localeFrom(
+    readStringField(formData, "locale"),
+  );
+
+  const destination =
+    path === "/onboarding" ? localePath(locale, path) : path;
+
+  const legal = (readStringField(formData, "legal_name") ?? "").trim();
+
+  if (!legal) redirect(destination + "?error=missing-name");
+
+  const tradeField = readStringField(formData, "trade_name");
+
+  if (tradeField === null && formData.has("trade_name")) {
+    redirect(destination + "?error=invalid-trade-name");
+  }
+
+  const trade = (tradeField ?? "").trim();
+
+  if (!validLength(legal) || !isValidCompanyName(legal)) {
+    redirect(destination + "?error=invalid-name");
+  }
+
+  if (trade && (!validLength(trade) || !isValidCompanyName(trade))) {
+    redirect(destination + "?error=invalid-trade-name");
+  }
+
+  const activityCodes = readActivityCodes(formData);
+
+  if (!activityCodes) {
+    redirect(destination + "?error=invalid-activities");
+  }
+
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user) {
+    redirect(localePath(locale, "/login"));
+  }
+
+  const { error } = await supabase.rpc(
+    "create_company_with_activities",
+    {
+      p_legal_name: legal,
+      p_trade_name: trade || null,
+      p_country_code: "BF",
+      p_currency: "XOF",
+      p_timezone: "Africa/Ouagadougou",
+      p_activity_codes: activityCodes,
+    },
+  );
+
+  if (error) {
+    console.error(
+      "create_company_with_activities failed:",
+      error.code,
+    );
+
+    if (error.code === "22023") {
+      redirect(destination + "?error=invalid-company-data");
+    }
+
+    redirect(destination + "?error=creation-failed");
+  }
+
+  redirect(
+    path === "/onboarding"
+      ? postAuthDestination(locale, "/dashboard")
+      : "/dashboard",
+  );
+}
+
+export async function createCompany(formData: FormData) {
+  await create(formData, "/onboarding");
+}
+
+export async function createAdditionalCompany(formData: FormData) {
+  await create(formData, "/dashboard/entreprises/nouvelle");
+}

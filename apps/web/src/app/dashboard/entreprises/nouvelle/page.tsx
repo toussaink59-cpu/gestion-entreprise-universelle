@@ -28,6 +28,7 @@ export default async function NewCompanyPage({ searchParams }: Props) {
     "missing-name": t("errors.missingName"),
     "invalid-name": t("errors.invalidName"),
     "invalid-trade-name": t("errors.invalidTradeName"),
+    "invalid-activities": t("errors.invalidActivities"),
     "invalid-company-data": t("errors.invalidCompanyData"),
     "creation-failed": t("errors.creationFailed"),
   };
@@ -86,6 +87,11 @@ export default async function NewCompanyPage({ searchParams }: Props) {
             tradeName: t("form.tradeName"),
             optional: t("form.optional"),
             tradePlaceholder: t("form.tradePlaceholder"),
+            activitiesTitle: t("form.activitiesTitle"),
+            activitiesDescription: t("form.activitiesDescription"),
+            btp: t("form.btp"),
+            commerce: t("form.commerce"),
+            projects: t("form.projects"),
           }}
         />
       </section>
