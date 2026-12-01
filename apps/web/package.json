@@ -36,7 +36,9 @@
     "vitest": "^5.1.0"
   },
   "allowScripts": {
-    "unrs-resolver@1.12.2": true
+    "unrs-resolver@1.12.2": true,
+    "@parcel/watcher@2.6.0": true,
+    "@swc/core@1.16.21": true
   },
   "overrides": {
     "minimatch": "^11.0.3"

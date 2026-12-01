@@ -80,9 +80,11 @@ export async function proxy(request: NextRequest) {
       : null;
   let locale =
     explicitLocale ??
-    (isLocale(invitationLocale)
-      ? invitationLocale
-      : localeFrom(request.cookies.get("polygest-locale")?.value));
+    (pathname === "/"
+      ? "fr"
+      : isLocale(invitationLocale)
+        ? invitationLocale
+        : localeFrom(request.cookies.get("polygest-locale")?.value));
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-polygest-locale", locale);
