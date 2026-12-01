@@ -110,6 +110,19 @@ describe("proxy locale and Supabase response handling", () => {
     );
   });
 
+  it("keeps the canonical French homepage independent from a saved language cookie", async () => {
+    const { from } = configureSupabase({ claims: null });
+
+    const response = await proxy(
+      makeRequest("/", "polygest-locale=en"),
+    );
+
+    expect(response.status).toBe(200);
+    expect(
+      response.headers.get("x-middleware-request-x-polygest-locale"),
+    ).toBe("fr");
+    expect(from).not.toHaveBeenCalled();
+  });
   it("uses the authenticated profile preference instead of a stale visitor cookie", async () => {
     const { from } = configureSupabase({
       claims: { sub: "user-123" },

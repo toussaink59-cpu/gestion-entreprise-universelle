@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { redirect } from "next/navigation";
+import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import {
   canActivateMember,
@@ -139,7 +140,7 @@ async function MembersContent({ searchParams }: { searchParams: SearchParams }) 
     .eq("status", "active");
 
   if (membershipError) {
-    return <main className="mx-auto w-full max-w-5xl px-4 py-10"><p role="alert" className="rounded-lg border border-[#E7CACA] bg-[#FAF0F0] p-4 text-[#963F3F]">{t("errors.membershipAccess")}</p><p className="mt-4"><a className="text-[var(--pg-accent)] hover:underline" href="/dashboard">{t("backDashboard")}</a></p></main>;
+    return <main className="mx-auto w-full max-w-5xl px-4 py-10"><p role="alert" className="rounded-lg border border-[#E7CACA] bg-[#FAF0F0] p-4 text-[#963F3F]">{t("errors.membershipAccess")}</p><p className="mt-4"><Link className="text-[var(--pg-accent)] hover:underline" href="/dashboard">{t("backDashboard")}</Link></p></main>;
   }
 
   const memberships = membershipData ?? [];
@@ -176,7 +177,7 @@ async function MembersContent({ searchParams }: { searchParams: SearchParams }) 
       <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
           <div><p className="text-sm font-semibold  text-[var(--pg-accent)]">{t("eyebrow")}</p><h1 className="mt-2 text-3xl font-bold tracking-tight text-[var(--pg-text)]">{t("title")}</h1><p className="mt-2 text-[var(--pg-text-muted)]">{t("selectCompany")}</p></div>
-          <a href="/dashboard" className={SECONDARY_BUTTON_CLASS}>{t("dashboard")}</a>
+          <Link href="/dashboard" className={SECONDARY_BUTTON_CLASS}>{t("dashboard")}</Link>
         </header>
         {params.company && <p role="alert" className="mb-5 rounded-lg border border-[#E7CACA] bg-[#FAF0F0] p-4 text-[#963F3F]">{t("companyNotAccessible")}</p>}
         {currentError && <p role="alert" className="mb-5 rounded-lg border border-[#E7CACA] bg-[#FAF0F0] p-4 text-[#963F3F]">{currentError}</p>}
@@ -250,10 +251,10 @@ async function MembersContent({ searchParams }: { searchParams: SearchParams }) 
           <p className="mt-1 text-sm text-[var(--pg-text-muted)]">{t("yourRole")}: {roleLabel(actorRole, roleLabels)}</p>
         </div>
         <nav aria-label={t("moduleNavigation")} className="flex flex-wrap gap-2">
-          <a href="/dashboard" className={SECONDARY_BUTTON_CLASS}>{t("dashboard")}</a>
+          <Link href="/dashboard" className={SECONDARY_BUTTON_CLASS}>{t("dashboard")}</Link>
           <a href={`/dashboard/clients${companyQuery}`} className={SECONDARY_BUTTON_CLASS}>{t("customers")}</a>
           <a href={`/dashboard/fournisseurs${companyQuery}`} className={SECONDARY_BUTTON_CLASS}>{t("suppliers")}</a>
-          {companies.length > 1 && <a href="/dashboard/membres" className={SECONDARY_BUTTON_CLASS}>{t("changeCompany")}</a>}
+          {companies.length > 1 && <Link href="/dashboard/membres" className={SECONDARY_BUTTON_CLASS}>{t("changeCompany")}</Link>}
         </nav>
       </header>
 
