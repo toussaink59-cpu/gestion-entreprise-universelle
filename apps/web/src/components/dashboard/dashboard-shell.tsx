@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
 import { localeFrom } from "@/i18n/locale";
+import { createClient as createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type DashboardShellProps = {
   children: ReactNode;
@@ -20,6 +21,7 @@ const navigation = [
   { href: "/dashboard/devis", key: "quotes", exact: false },
   { href: "/dashboard/factures", key: "invoices", exact: false },
   { href: "/dashboard/depenses", key: "expenses", exact: false },
+  { href: "/dashboard/projets", key: "projects", exact: false },
   { href: "/dashboard/membres", key: "members", exact: false },
 ] as const;
 
@@ -28,13 +30,57 @@ export function DashboardShell({
   invoicesEnabled,
 }: DashboardShellProps) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const companyId = searchParams.get("company");
+
+  const hrefFor = (href: string) =>
+  companyId && href !== "/dashboard"
+    ? `${href}?company=${encodeURIComponent(companyId)}`
+    : href;
   const t = useTranslations("Dashboard.Navigation");
   const locale = localeFrom(useLocale());
   const mobileNavigationRef = useRef<HTMLElement>(null);
+  const [projectActivityState, setProjectActivityState] = useState<{
+    companyId: string;
+    enabled: boolean;
+  } | null>(null);
 
-  const visibleNavigation = invoicesEnabled
-    ? navigation
-    : navigation.filter((item) => item.key !== "invoices");
+  useEffect(() => {
+    if (!companyId) return;
+    let active = true;
+
+    void (async () => {
+      const supabase = createSupabaseBrowserClient();
+      const { data, error } = await supabase
+        .from("companies")
+        .select("activity_codes")
+        .eq("id", companyId)
+        .maybeSingle();
+
+      if (!active) return;
+      const codes = !error && Array.isArray(data?.activity_codes)
+        ? data.activity_codes.filter((code): code is string => typeof code === "string")
+        : [];
+      setProjectActivityState({
+        companyId,
+        enabled: codes.includes("projects") || codes.includes("btp"),
+      });
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [companyId]);
+
+  const projectNavigationVisible =
+    !companyId ||
+    (projectActivityState?.companyId === companyId && projectActivityState.enabled);
+
+  const visibleNavigation = navigation.filter((item) => {
+    if (item.key === "invoices" && !invoicesEnabled) return false;
+    if (item.key === "projects" && !projectNavigationVisible) return false;
+    return true;
+  });
 
   useEffect(() => {
     const activeLink =
@@ -79,7 +125,7 @@ return (
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={hrefFor(item.href)}
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-11 items-center rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pg-focus)] ${
                   active
@@ -136,7 +182,7 @@ return (
               return (
                 <Link
                   key={item.href}
-                  href={item.href}
+                  href={hrefFor(item.href)}
                   aria-current={active ? "page" : undefined}
                   className={`min-h-10 shrink-0 rounded-md px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pg-focus)] ${
                     active

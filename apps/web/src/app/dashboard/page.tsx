@@ -13,7 +13,13 @@ import { canReadBusinessDashboard } from "@/lib/security/dashboard-role-permissi
 export const instant = false;
 
 const MEMBER_ADMIN_ROLES = new Set(["owner", "company_admin"]);
+const ACTIVITY_CODES = ["btp", "commerce", "projects"] as const;
+type ActivityCode = (typeof ACTIVITY_CODES)[number];
 
+function readActivityCodes(value: unknown): ActivityCode[] {
+  if (!Array.isArray(value)) return [];
+  return ACTIVITY_CODES.filter((code) => value.includes(code));
+}
 type ContactPreview = { id: string; name: string; contact_name: string | null; email: string | null; phone: string | null };
 type Tally = { count: number | null };
 
@@ -46,6 +52,11 @@ export default async function DashboardPage() {
 async function DashboardContent() {
   await connection();
   const t = await getTranslations("Dashboard.Home");
+  const activityLabels: Record<ActivityCode, string> = {
+    btp: t("activities.btp"),
+    commerce: t("activities.commerce"),
+    projects: t("activities.projects"),
+  };
   const invoicesEnabled = isInvoiceModuleEnabled();
   const supabase = await createClient();
   const {
@@ -79,7 +90,7 @@ async function DashboardContent() {
 
   const { data: companies, error: companiesError } = await supabase
     .from("companies")
-    .select("id, legal_name, trade_name, default_currency")
+    .select("id, legal_name, trade_name, default_currency, activity_codes")
     .in("id", companyIds)
     .order("legal_name");
 
@@ -126,6 +137,7 @@ async function DashboardContent() {
             ]);
             return {
               company,
+              activityCodes: readActivityCodes(company.activity_codes),
               canReadBusiness,
               canManageMembers: MEMBER_ADMIN_ROLES.has(role),
               work: [
@@ -173,7 +185,7 @@ async function DashboardContent() {
       ) : null}
 
       <div className="space-y-12">
-        {overviews.map(({ company, canReadBusiness, canManageMembers, work, customers, suppliers }) => {
+        {overviews.map(({ company, activityCodes, canReadBusiness, canManageMembers, work, customers, suppliers }) => {
           const query = "?company=" + encodeURIComponent(company.id);
           const headingId = "company-" + company.id;
           return (
@@ -186,6 +198,15 @@ async function DashboardContent() {
                   <p className="mt-1 text-sm text-[var(--pg-text-muted)]">
                     {t("legalName", { name: company.legal_name })} · {t("currency", { currency: company.default_currency })}
                   </p>
+                  {activityCodes.length > 0 ? (
+                    <div className="mt-3 flex flex-wrap items-center gap-2" aria-label={t("activities.ariaLabel")}>
+                      {activityCodes.map((code) => (
+                        <span key={code} className="inline-flex items-center rounded-full border border-[var(--pg-border)] bg-[var(--pg-surface-subtle)] px-3 py-1 text-xs font-medium text-[var(--pg-text)]">
+                          {activityLabels[code]}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
                 {canManageMembers ? (
                   <Link href={"/dashboard/membres" + query} className={SECONDARY_BUTTON}>{t("manageMembers")}</Link>

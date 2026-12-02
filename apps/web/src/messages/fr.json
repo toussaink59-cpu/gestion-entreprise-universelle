@@ -111,9 +111,15 @@
       "invalid-name": "La raison sociale doit contenir entre 2 et 200 caractères.",
       "invalid-trade-name": "Le nom commercial doit contenir entre 2 et 200 caractères.",
       "invalid-company-data": "Les informations de l’entreprise sont invalides. Vérifie les noms saisis.",
-      "creation-failed": "La création a échoué. Vérifie les informations et réessaie."
+      "creation-failed": "La création a échoué. Vérifie les informations et réessaie.",
+      "invalid-activities": "Sélectionne au moins un domaine d’activité valide."
     },
-    "languageLabel": "Choisir la langue"
+    "languageLabel": "Choisir la langue",
+    "activitiesTitle": "Domaines d’activité *",
+    "activitiesDescription": "Sélectionne au moins une activité. Tu peux en choisir plusieurs.",
+    "btp": "BTP et construction",
+    "commerce": "Commerce",
+    "projects": "Gestion de projets"
   },
   "WorkspaceNotice": {
     "title": "Ton espace de travail est prêt",
@@ -133,7 +139,8 @@
       "expenses": "Dépenses",
       "members": "Membres",
       "footer": "Gestion d’entreprise",
-      "invoices": "Factures"
+      "invoices": "Factures",
+      "projects": "Projets"
     },
     "Home": {
       "eyebrow": "PolyGest · Espace de travail",
@@ -174,6 +181,12 @@
         "quotesDraft": "Brouillons de devis",
         "invoicesDraft": "Brouillons de factures",
         "expensesDraft": "Brouillons de dépenses"
+      },
+      "activities": {
+        "ariaLabel": "Activités de l’entreprise",
+        "btp": "BTP",
+        "commerce": "Commerce",
+        "projects": "Projets"
       }
     }
   },
@@ -643,14 +656,20 @@
       "legalPlaceholder": "Nom légal de l’entreprise",
       "tradeName": "Nom commercial",
       "optional": "(facultatif)",
-      "tradePlaceholder": "Nom utilisé auprès de tes clients"
+      "tradePlaceholder": "Nom utilisé auprès de tes clients",
+      "activitiesTitle": "Domaines d’activité *",
+      "activitiesDescription": "Sélectionne au moins une activité. Tu peux en choisir plusieurs.",
+      "btp": "BTP et construction",
+      "commerce": "Commerce",
+      "projects": "Gestion de projets"
     },
     "errors": {
       "missingName": "La raison sociale est obligatoire.",
       "invalidName": "La raison sociale doit contenir entre 2 et 200 caractères.",
       "invalidTradeName": "Le nom commercial doit contenir entre 2 et 200 caractères.",
       "invalidCompanyData": "Les informations de l’entreprise sont invalides. Vérifie les noms saisis.",
-      "creationFailed": "La création a échoué. Vérifie tes droits et réessaie."
+      "creationFailed": "La création a échoué. Vérifie tes droits et réessaie.",
+      "invalidActivities": "Sélectionne au moins un domaine d’activité valide."
     }
   },
   "Expenses": {
@@ -884,7 +903,7 @@
         "reason": "Indique un motif de 3 à 500 caractères.",
         "generic": "L’action a échoué. Réessaie plus tard."
       },
-      "draftNotice": "Brouillon non \u00e9mis : aucun num\u00e9ro officiel n\u2019est attribu\u00e9. Le total calcul\u00e9 ci-dessous correspond \u00e0 ce brouillon et ne constitue pas une facture \u00e9mise. Les taxes ne sont pas configur\u00e9es.",
+      "draftNotice": "Brouillon non émis : aucun numéro officiel n’est attribué. Le total calculé ci-dessous correspond à ce brouillon et ne constitue pas une facture émise. Les taxes ne sont pas configurées.",
       "abandonedOn": "Brouillon abandonné le {date}.",
       "reason": "Motif",
       "issueDate": "Date de la facture",
@@ -937,6 +956,232 @@
         "invalid": "Le brouillon n’a pas pu être créé : le devis doit être accepté, son client actif et aucun brouillon ne doit exister.",
         "generic": "Le brouillon n’a pas pu être créé. Réessaie plus tard."
       }
+    }
+  },
+  "Projects": {
+    "List": {
+      "eyebrow": "PolyGest · Gestion de projets",
+      "title": "Projets",
+      "description": "Projets et chantiers de {company}.",
+      "newProject": "Nouveau projet",
+      "changeCompany": "Changer d’entreprise",
+      "backDashboard": "Retour au tableau de bord",
+      "selectCompanyTitle": "Choisir une entreprise",
+      "selectCompanyDescription": "Sélectionne une entreprise qui possède l’activité Projets ou BTP.",
+      "openCompany": "Ouvrir les projets",
+      "sectionTitle": "Liste des projets",
+      "sectionDescription": "Les projets et chantiers de cette entreprise.",
+      "emptyTitle": "Aucun projet pour le moment",
+      "emptyDescription": "Crée un projet pour commencer à organiser les activités de cette entreprise.",
+      "emptyReadOnly": "Aucun projet visible pour cette entreprise.",
+      "savedSuccess": "Le projet a été créé.",
+      "showingLimit": "Les 100 projets les plus récemment modifiés sont affichés.",
+      "filters": {
+        "label": "Statut",
+        "all": "Tous les statuts",
+        "apply": "Filtrer"
+      },
+      "columns": {
+        "name": "Projet",
+        "type": "Type",
+        "status": "Statut",
+        "priority": "Priorité",
+        "progress": "Avancement",
+        "dueDate": "Échéance"
+      },
+      "types": {
+        "project": "Projet",
+        "construction": "Chantier BTP"
+      },
+      "statuses": {
+        "draft": "Brouillon",
+        "planned": "Planifié",
+        "active": "En cours",
+        "on_hold": "En pause",
+        "completed": "Terminé",
+        "cancelled": "Annulé"
+      },
+      "priorities": {
+        "low": "Basse",
+        "normal": "Normale",
+        "high": "Haute",
+        "urgent": "Urgente"
+      },
+      "noDate": "Non définie",
+      "percent": "{value} %",
+      "progressAwaitingEffort": "À estimer"
+    },
+    "Form": {
+      "eyebrow": "PolyGest · Projets",
+      "title": "Créer un projet",
+      "description": "Définis les informations principales du projet.",
+      "company": "Entreprise",
+      "informationTitle": "Informations du projet",
+      "name": "Nom du projet",
+      "namePlaceholder": "Ex. : Extension du magasin central",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Objectifs et informations utiles (facultatif)",
+      "projectType": "Type de projet",
+      "typeProject": "Projet",
+      "typeConstruction": "Chantier BTP",
+      "priority": "Priorité",
+      "priorityLow": "Basse",
+      "priorityNormal": "Normale",
+      "priorityHigh": "Haute",
+      "priorityUrgent": "Urgente",
+      "startDate": "Date de début",
+      "dueDate": "Date d’échéance",
+      "responsibleTitle": "Responsable initial",
+      "responsibleDescription": "Tu seras désigné comme responsable initial. La délégation à un autre membre sera ajoutée avec la gestion des équipes.",
+      "saveNotice": "Le projet sera créé dans cette entreprise. Les accès sont contrôlés par les permissions et les règles de sécurité.",
+      "submit": "Créer le projet",
+      "saving": "Création…",
+      "cancel": "Annuler"
+    },
+    "Errors": {
+      "membershipAccess": "Impossible de vérifier les appartenances à l’entreprise.",
+      "companies": "Impossible de charger les entreprises.",
+      "noActiveCompanies": "Aucune entreprise active accessible.",
+      "companyNotAccessible": "Cette entreprise n’est pas accessible avec ton compte.",
+      "activityRequired": "Cette entreprise doit avoir l’activité Projets ou BTP pour utiliser cet espace.",
+      "readDenied": "Tu ne disposes pas de la permission de consulter les projets de cette entreprise.",
+      "createDenied": "Tu ne disposes pas de la permission de créer des projets.",
+      "loadFailed": "Impossible de charger les projets.",
+      "invalidContext": "Le contexte de l’entreprise est invalide.",
+      "invalidFields": "Vérifie les champs et les dates du projet.",
+      "sessionRequired": "Ta session a expiré. Reconnecte-toi.",
+      "accessDenied": "Tu ne disposes pas d’un accès actif à cette entreprise.",
+      "permissionDenied": "Ton rôle ne permet pas de créer ce projet.",
+      "invalidActivity": "Le type choisi ne correspond pas aux activités de l’entreprise.",
+      "saveFailed": "Le projet n’a pas pu être enregistré. Réessaie."
+    },
+    "Detail": {
+      "eyebrow": "PolyGest · Détails du projet",
+      "title": "Détails du projet",
+      "backToList": "Retour aux projets",
+      "overviewTitle": "Vue d'ensemble",
+      "noDescription": "Aucune description renseignée.",
+      "priorityLabel": "Priorité",
+      "startDateLabel": "Date de début",
+      "dueDateLabel": "Échéance",
+      "progressLabel": "Avancement",
+      "noDate": "Non définie",
+      "percent": "{value} %",
+      "types": {
+        "project": "Projet",
+        "construction": "Chantier BTP"
+      },
+      "projectStatuses": {
+        "draft": "Brouillon",
+        "planned": "Planifié",
+        "active": "En cours",
+        "on_hold": "En pause",
+        "completed": "Terminé",
+        "cancelled": "Annulé"
+      },
+      "tasksTitle": "Tâches",
+      "tasksDescription": "Travaux à réaliser et progression de ce projet.",
+      "noTasks": "Aucune tâche n'a encore été ajoutée.",
+      "budgetTitle": "Budget du projet",
+      "budgetAmountLabel": "Montant prévisionnel approuvé",
+      "budgetNotConfigured": "Aucun budget n'a encore été renseigné.",
+      "budgetUnavailable": "Le budget du projet n'a pas pu être chargé.",
+      "budgetRestricted": "Les informations budgétaires sont réservées aux rôles Finance et Audit.",
+      "accessTitle": "Accès et permissions",
+      "accessDescription": "L'accès aux projets et aux tâches dépend de ton rôle dans l'entreprise et des politiques de sécurité de la base de données.",
+      "loadFailed": "Impossible de charger les détails du projet.",
+      "progressIncomplete": "Avancement global indisponible : des tâches actives n'ont pas encore de charge prévisionnelle.",
+      "progressUnavailable": "Avancement global indisponible : les tâches n'ont pas pu être chargées.",
+      "effortSummary": "{amount} {unit}"
+    },
+    "Tasks": {
+      "newTaskTitle": "Ajouter une tâche",
+      "titleLabel": "Intitulé de la tâche",
+      "titlePlaceholder": "Décris le travail à effectuer",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Détails et consignes facultatifs",
+      "priorityLabel": "Priorité",
+      "dueDateLabel": "Échéance",
+      "assignmentNotice": "Tu peux attribuer la tâche à un membre actif de cette entreprise.",
+      "createTask": "Ajouter la tâche",
+      "saving": "Enregistrement…",
+      "createdSuccess": "Tâche ajoutée avec succès.",
+      "statusLabel": "Statut",
+      "progressLabel": "Avancement (%)",
+      "updateTask": "Mettre à jour",
+      "updating": "Mise à jour…",
+      "updatedSuccess": "Avancement de la tâche mis à jour.",
+      "doneProgressHint": "Une tâche marquée comme terminée doit avoir un avancement de 100 %.",
+      "statuses": {
+        "todo": "À faire",
+        "in_progress": "En cours",
+        "blocked": "Bloquée",
+        "done": "Terminée",
+        "cancelled": "Annulée"
+      },
+      "priorities": {
+        "low": "Faible",
+        "normal": "Normale",
+        "high": "Élevée",
+        "urgent": "Urgente"
+      },
+      "assignToLabel": "Attribuer la tâche à",
+      "selfAssignmentNotice": "La tâche sera attribuée à ton propre compte.",
+      "assigneeLabel": "Responsable",
+      "you": "Moi-même",
+      "assigned": "Membre affecté",
+      "unassigned": "Non attribuée",
+      "plannedEffortLabel": "Charge prévisionnelle",
+      "plannedEffortPlaceholder": "Ex. : 2,5",
+      "plannedEffortUnitLabel": "Unité de charge",
+      "plannedEffortHelp": "Une journée de travail est comptée comme 8 heures. Cette charge sert à pondérer l'avancement global.",
+      "plannedEffortSummaryLabel": "Charge",
+      "plannedEffortMissing": "Charge à renseigner",
+      "effortUnits": {
+        "hour": "Heures",
+        "day": "Jours"
+      }
+    },
+    "TaskErrors": {
+      "invalidFields": "Vérifie les champs de la tâche et son échéance.",
+      "sessionRequired": "Ta session a expiré. Reconnecte-toi.",
+      "accessDenied": "Tu ne disposes pas d'un accès actif à cette entreprise ou à ce projet.",
+      "permissionDenied": "Ton rôle ne permet pas cette opération sur la tâche.",
+      "saveFailed": "La tâche n'a pas pu être enregistrée. Réessaie.",
+      "loadFailed": "Impossible de charger les tâches.",
+      "invalidAssignee": "Le membre choisi n'est plus actif dans cette entreprise ou n'est pas accessible. Actualise la page et réessaie."
+    },
+    "BudgetForm": {
+      "amountLabel": "Montant du budget ({currency})",
+      "amountPlaceholder": "Ex. : 1250000,00",
+      "notesLabel": "Notes budgétaires",
+      "notesPlaceholder": "Précisions facultatives sur le budget",
+      "save": "Enregistrer le budget",
+      "saving": "Enregistrement…",
+      "savedSuccess": "Budget du projet enregistré."
+    },
+    "BudgetErrors": {
+      "invalidFields": "Vérifie le montant et les notes du budget.",
+      "sessionRequired": "Ta session a expiré. Reconnecte-toi.",
+      "accessDenied": "Tu ne disposes pas d'un accès actif à cette entreprise ou à ce projet.",
+      "permissionDenied": "Ton rôle ne permet pas de modifier le budget de ce projet.",
+      "saveFailed": "Le budget n'a pas pu être enregistré. Réessaie."
+    },
+    "EffortForm": {
+      "amountLabel": "Charge prévisionnelle",
+      "unitLabel": "Unité",
+      "hours": "Heures",
+      "days": "Jours",
+      "save": "Enregistrer la charge",
+      "saving": "Enregistrement…",
+      "savedSuccess": "Charge prévisionnelle mise à jour."
+    },
+    "EffortErrors": {
+      "invalidFields": "Saisis une charge strictement positive et une unité valide.",
+      "sessionRequired": "Ta session a expiré. Reconnecte-toi.",
+      "accessDenied": "Tu ne disposes pas d'un accès actif à cette entreprise ou à ce projet.",
+      "permissionDenied": "Ton rôle ne permet pas de modifier la charge de cette tâche.",
+      "saveFailed": "La charge n'a pas pu être enregistrée. Réessaie."
     }
   }
 }

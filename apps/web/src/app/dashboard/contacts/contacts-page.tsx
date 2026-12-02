@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { Link } from "@/i18n/navigation";
 import { redirect } from "next/navigation";
 import { createContact, setContactStatus, updateContact } from "@/app/dashboard/contacts/actions";
 import { DocumentAttachments } from "./document-attachments";
@@ -115,7 +116,7 @@ function CompanyChooser({ companies, kind, labels }: { companies: CompanyRow[]; 
           </a>
         ))}
       </div>
-      <p className="mt-5 text-sm"><a className="font-medium text-[var(--pg-accent)] underline-offset-4 hover:underline" href="/dashboard">{labels.back}</a></p>
+      <p className="mt-5 text-sm"><Link className="font-medium text-[var(--pg-accent)] underline-offset-4 hover:underline" href="/dashboard">{labels.back}</Link></p>
     </section>
   );
 }
@@ -143,7 +144,7 @@ export async function ContactsPage({ kind, searchParams }: { kind: BusinessConta
     .eq("status", "active");
 
   if (membershipError) {
-    return <main className="mx-auto w-full max-w-5xl px-4 py-10"><p role="alert" className="rounded-md border border-[#E7CACA] bg-[#FAF0F0] p-4 text-sm text-[#963F3F]">{t("errors.access")}</p><p className="mt-4"><a href="/dashboard" className="text-[var(--pg-accent)] hover:underline">{t("backDashboard")}</a></p></main>;
+    return <main className="mx-auto w-full max-w-5xl px-4 py-10"><p role="alert" className="rounded-md border border-[#E7CACA] bg-[#FAF0F0] p-4 text-sm text-[#963F3F]">{t("errors.access")}</p><p className="mt-4"><Link href="/dashboard" className="text-[var(--pg-accent)] hover:underline">{t("backDashboard")}</Link></p></main>;
   }
 
   const membershipRows = memberships ?? [];
@@ -186,7 +187,7 @@ export async function ContactsPage({ kind, searchParams }: { kind: BusinessConta
           eyebrow={t("eyebrow")}
           title={pageTitle}
           description={t("selectCompanyDescription")}
-          actions={<a href="/dashboard" className={SECONDARY_BUTTON_CLASS}>{t("dashboard")}</a>}
+          actions={<Link href="/dashboard" className={SECONDARY_BUTTON_CLASS}>{t("dashboard")}</Link>}
         />
         {params.company && <p role="alert" className="mb-5 rounded-xl border border-[#E7CACA] bg-[#FAF0F0] p-4 text-[#963F3F]">{t("companyNotAccessible")}</p>}
         {currentError && <p role="alert" className="mb-5 rounded-xl border border-[#E7CACA] bg-[#FAF0F0] p-4 text-[#963F3F]">{currentError}</p>}
@@ -242,7 +243,7 @@ export async function ContactsPage({ kind, searchParams }: { kind: BusinessConta
         description={t("description", { company: selectedCompany.trade_name || selectedCompany.legal_name })}
         actions={
           <nav aria-label={t("moduleNavigation")} className="flex flex-wrap gap-2">
-            <a href="/dashboard" className={SECONDARY_BUTTON_CLASS}>{t("dashboard")}</a>
+            <Link href="/dashboard" className={SECONDARY_BUTTON_CLASS}>{t("dashboard")}</Link>
             <a href={`${otherRoute}${companyQuery}`} className={SECONDARY_BUTTON_CLASS}>{otherLabel}</a>
             {companies.length > 1 && <a href={baseRoute} className={SECONDARY_BUTTON_CLASS}>{t("changeCompany")}</a>}
           </nav>
@@ -335,7 +336,7 @@ export async function ContactsPage({ kind, searchParams }: { kind: BusinessConta
           </section>
         </>
       )}
-      <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--pg-border)] pt-5 text-sm text-[var(--pg-text-muted)]"><span>{t("footer")}</span><a href="/dashboard" className="font-medium text-[var(--pg-accent)] underline-offset-4 hover:underline">{t("backDashboard")}</a></footer>
+      <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--pg-border)] pt-5 text-sm text-[var(--pg-text-muted)]"><span>{t("footer")}</span><Link href="/dashboard" className="font-medium text-[var(--pg-accent)] underline-offset-4 hover:underline">{t("backDashboard")}</Link></footer>
     </main>
   );
 }

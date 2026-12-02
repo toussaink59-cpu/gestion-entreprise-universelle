@@ -111,9 +111,15 @@
       "invalid-name": "The legal company name must contain between 2 and 200 characters.",
       "invalid-trade-name": "The trading name must contain between 2 and 200 characters.",
       "invalid-company-data": "The company details are invalid. Check the names you entered.",
-      "creation-failed": "The company could not be created. Check the details and try again."
+      "creation-failed": "The company could not be created. Check the details and try again.",
+      "invalid-activities": "Select at least one valid business activity."
     },
-    "languageLabel": "Choose language"
+    "languageLabel": "Choose language",
+    "activitiesTitle": "Business activities *",
+    "activitiesDescription": "Select at least one activity. You can choose more than one.",
+    "btp": "Construction and BTP",
+    "commerce": "Commerce",
+    "projects": "Project management"
   },
   "WorkspaceNotice": {
     "title": "Your workspace is ready",
@@ -133,7 +139,8 @@
       "expenses": "Expenses",
       "members": "Members",
       "footer": "Business management",
-      "invoices": "Invoices"
+      "invoices": "Invoices",
+      "projects": "Projects"
     },
     "Home": {
       "eyebrow": "PolyGest · Workspace",
@@ -174,6 +181,12 @@
         "quotesDraft": "Quote drafts",
         "invoicesDraft": "Invoice drafts",
         "expensesDraft": "Expense drafts"
+      },
+      "activities": {
+        "ariaLabel": "Company activities",
+        "btp": "Construction (BTP)",
+        "commerce": "Commerce",
+        "projects": "Projects"
       }
     }
   },
@@ -643,14 +656,20 @@
       "legalPlaceholder": "Registered company name",
       "tradeName": "Trading name",
       "optional": "(optional)",
-      "tradePlaceholder": "Name used with your customers"
+      "tradePlaceholder": "Name used with your customers",
+      "activitiesTitle": "Business activities *",
+      "activitiesDescription": "Select at least one activity. You can choose more than one.",
+      "btp": "Construction and BTP",
+      "commerce": "Commerce",
+      "projects": "Project management"
     },
     "errors": {
       "missingName": "The legal name is required.",
       "invalidName": "The legal name must contain between 2 and 200 characters.",
       "invalidTradeName": "The trading name must contain between 2 and 200 characters.",
       "invalidCompanyData": "The company information is invalid. Check the names you entered.",
-      "creationFailed": "Company creation failed. Check your permissions and try again."
+      "creationFailed": "Company creation failed. Check your permissions and try again.",
+      "invalidActivities": "Select at least one valid business activity."
     }
   },
   "Expenses": {
@@ -937,6 +956,232 @@
         "invalid": "The draft could not be created: the quote must be accepted, its customer active and no draft may already exist.",
         "generic": "The draft could not be created. Try again later."
       }
+    }
+  },
+  "Projects": {
+    "List": {
+      "eyebrow": "PolyGest · Project management",
+      "title": "Projects",
+      "description": "Projects and construction sites for {company}.",
+      "newProject": "New project",
+      "changeCompany": "Change company",
+      "backDashboard": "Back to dashboard",
+      "selectCompanyTitle": "Choose a company",
+      "selectCompanyDescription": "Select a company with the Projects or BTP activity.",
+      "openCompany": "Open projects",
+      "sectionTitle": "Project list",
+      "sectionDescription": "Projects and construction sites for this company.",
+      "emptyTitle": "No projects yet",
+      "emptyDescription": "Create a project to start organizing this company’s work.",
+      "emptyReadOnly": "No projects are visible for this company.",
+      "savedSuccess": "The project was created.",
+      "showingLimit": "Showing the 100 most recently updated projects.",
+      "filters": {
+        "label": "Status",
+        "all": "All statuses",
+        "apply": "Filter"
+      },
+      "columns": {
+        "name": "Project",
+        "type": "Type",
+        "status": "Status",
+        "priority": "Priority",
+        "progress": "Progress",
+        "dueDate": "Due date"
+      },
+      "types": {
+        "project": "Project",
+        "construction": "BTP construction site"
+      },
+      "statuses": {
+        "draft": "Draft",
+        "planned": "Planned",
+        "active": "Active",
+        "on_hold": "On hold",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      },
+      "priorities": {
+        "low": "Low",
+        "normal": "Normal",
+        "high": "High",
+        "urgent": "Urgent"
+      },
+      "noDate": "Not set",
+      "percent": "{value} %",
+      "progressAwaitingEffort": "Needs estimates"
+    },
+    "Form": {
+      "eyebrow": "PolyGest · Projects",
+      "title": "Create a project",
+      "description": "Enter the main project details.",
+      "company": "Company",
+      "informationTitle": "Project information",
+      "name": "Project name",
+      "namePlaceholder": "e.g. Central store expansion",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Objectives and useful information (optional)",
+      "projectType": "Project type",
+      "typeProject": "Project",
+      "typeConstruction": "BTP construction site",
+      "priority": "Priority",
+      "priorityLow": "Low",
+      "priorityNormal": "Normal",
+      "priorityHigh": "High",
+      "priorityUrgent": "Urgent",
+      "startDate": "Start date",
+      "dueDate": "Due date",
+      "responsibleTitle": "Initial manager",
+      "responsibleDescription": "You will be assigned as the initial manager. Assigning another member will be added with team management.",
+      "saveNotice": "The project will be created for this company. Access is checked by permissions and security policies.",
+      "submit": "Create project",
+      "saving": "Creating…",
+      "cancel": "Cancel"
+    },
+    "Errors": {
+      "membershipAccess": "Unable to verify company memberships.",
+      "companies": "Unable to load companies.",
+      "noActiveCompanies": "No active company is accessible.",
+      "companyNotAccessible": "This company is not accessible with your account.",
+      "activityRequired": "This company needs the Projects or BTP activity to use this workspace.",
+      "readDenied": "You do not have permission to view this company’s projects.",
+      "createDenied": "You do not have permission to create projects.",
+      "loadFailed": "Unable to load projects.",
+      "invalidContext": "The company context is invalid.",
+      "invalidFields": "Check the project fields and dates.",
+      "sessionRequired": "Your session has expired. Sign in again.",
+      "accessDenied": "You do not have active access to this company.",
+      "permissionDenied": "Your role does not allow you to create this project.",
+      "invalidActivity": "The selected type does not match the company activities.",
+      "saveFailed": "The project could not be saved. Please try again."
+    },
+    "Detail": {
+      "eyebrow": "PolyGest · Project details",
+      "title": "Project details",
+      "backToList": "Back to projects",
+      "overviewTitle": "Overview",
+      "noDescription": "No description provided.",
+      "priorityLabel": "Priority",
+      "startDateLabel": "Start date",
+      "dueDateLabel": "Due date",
+      "progressLabel": "Progress",
+      "noDate": "Not set",
+      "percent": "{value}%",
+      "types": {
+        "project": "Project",
+        "construction": "BTP construction site"
+      },
+      "projectStatuses": {
+        "draft": "Draft",
+        "planned": "Planned",
+        "active": "In progress",
+        "on_hold": "On hold",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      },
+      "tasksTitle": "Tasks",
+      "tasksDescription": "Work items and progress for this project.",
+      "noTasks": "No tasks have been added yet.",
+      "budgetTitle": "Project budget",
+      "budgetAmountLabel": "Approved forecast amount",
+      "budgetNotConfigured": "No project budget has been entered.",
+      "budgetUnavailable": "The project budget could not be loaded.",
+      "budgetRestricted": "Budget details are restricted to finance and audit roles.",
+      "accessTitle": "Access and permissions",
+      "accessDescription": "Project and task access is controlled by your company role and database security policies.",
+      "loadFailed": "The project details could not be loaded.",
+      "progressIncomplete": "Global progress is unavailable because active tasks still need effort estimates.",
+      "progressUnavailable": "Global progress is unavailable because tasks could not be loaded.",
+      "effortSummary": "{amount} {unit}"
+    },
+    "Tasks": {
+      "newTaskTitle": "Add a task",
+      "titleLabel": "Task title",
+      "titlePlaceholder": "Describe the work to be done",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Optional details and instructions",
+      "priorityLabel": "Priority",
+      "dueDateLabel": "Due date",
+      "assignmentNotice": "You can assign this task to an active member of this company.",
+      "createTask": "Add task",
+      "saving": "Saving…",
+      "createdSuccess": "Task added successfully.",
+      "statusLabel": "Status",
+      "progressLabel": "Progress (%)",
+      "updateTask": "Update",
+      "updating": "Updating…",
+      "updatedSuccess": "Task progress updated.",
+      "doneProgressHint": "A task marked as done must have 100% progress.",
+      "statuses": {
+        "todo": "To do",
+        "in_progress": "In progress",
+        "blocked": "Blocked",
+        "done": "Done",
+        "cancelled": "Cancelled"
+      },
+      "priorities": {
+        "low": "Low",
+        "normal": "Normal",
+        "high": "High",
+        "urgent": "Urgent"
+      },
+      "assignToLabel": "Assign task to",
+      "selfAssignmentNotice": "The task will be assigned to your own account.",
+      "assigneeLabel": "Assignee",
+      "you": "Myself",
+      "assigned": "Assigned member",
+      "unassigned": "Unassigned",
+      "plannedEffortLabel": "Planned effort",
+      "plannedEffortPlaceholder": "E.g. 2.5",
+      "plannedEffortUnitLabel": "Effort unit",
+      "plannedEffortHelp": "One working day is counted as 8 hours. This effort is used to weight overall progress.",
+      "plannedEffortSummaryLabel": "Effort",
+      "plannedEffortMissing": "Effort estimate needed",
+      "effortUnits": {
+        "hour": "Hours",
+        "day": "Days"
+      }
+    },
+    "TaskErrors": {
+      "invalidFields": "Check the task fields and due date.",
+      "sessionRequired": "Your session has expired. Sign in again.",
+      "accessDenied": "You do not have active access to this company or project.",
+      "permissionDenied": "Your role does not allow this task operation.",
+      "saveFailed": "The task could not be saved. Please try again.",
+      "loadFailed": "Tasks could not be loaded.",
+      "invalidAssignee": "The selected member is no longer active in this company or cannot be accessed. Refresh the page and try again."
+    },
+    "BudgetForm": {
+      "amountLabel": "Budget amount ({currency})",
+      "amountPlaceholder": "E.g. 1250000.00",
+      "notesLabel": "Budget notes",
+      "notesPlaceholder": "Optional details about the budget",
+      "save": "Save budget",
+      "saving": "Saving…",
+      "savedSuccess": "Project budget saved."
+    },
+    "BudgetErrors": {
+      "invalidFields": "Check the budget amount and notes.",
+      "sessionRequired": "Your session has expired. Sign in again.",
+      "accessDenied": "You do not have active access to this company or project.",
+      "permissionDenied": "Your role does not allow you to update this project's budget.",
+      "saveFailed": "The budget could not be saved. Please try again."
+    },
+    "EffortForm": {
+      "amountLabel": "Planned effort",
+      "unitLabel": "Unit",
+      "hours": "Hours",
+      "days": "Days",
+      "save": "Save effort",
+      "saving": "Saving…",
+      "savedSuccess": "Planned effort updated."
+    },
+    "EffortErrors": {
+      "invalidFields": "Enter a strictly positive effort and a valid unit.",
+      "sessionRequired": "Your session has expired. Sign in again.",
+      "accessDenied": "You do not have active access to this company or project.",
+      "permissionDenied": "Your role does not allow you to change this task's planned effort.",
+      "saveFailed": "The planned effort could not be saved. Please try again."
     }
   }
 }
