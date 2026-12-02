@@ -1,157 +1,236 @@
-# Plateforme universelle de gestion d’entreprise
+# PolyGest — gestion d’entreprise pour les TPE et PME
 
-> **Nom commercial : PolyGest** — plateforme de gestion intégrée destinée aux entrepreneurs et aux PME.
+> **Positionnement :** une plateforme de gestion généraliste, accessible aux petites et moyennes entreprises de différents secteurs, avec un socle commun et des fonctions spécialisées ajoutées progressivement.
 
-Plateforme web de gestion destinée aux entrepreneurs, indépendants, TPE et PME. Le projet vise à réunir dans un espace sécurisé les principales opérations d’une entreprise : ventes, facturation, dépenses, trésorerie, budgets, personnel, paie, stocks et rapports.
+**Marché de lancement :** Burkina Faso. **Langues de l’interface :** français et anglais. **Date de cadrage :** 2 décembre 2026.
 
-**Marché de référence initial :** Burkina Faso. **Ambition produit :** logiciel international dès sa conception, avec une interface française et anglaise dès le départ, un noyau métier commun et des adaptateurs réglementaires ajoutés pays par pays.
+PolyGest vise à aider une entreprise à organiser ses clients, ses ventes, sa facturation, ses dépenses et le suivi de ses résultats dans un espace sécurisé. Le produit est conçu pour pouvoir évoluer vers plusieurs pays et régimes, mais chaque adaptation réglementaire doit être vérifiée avant d’être activée.
 
-## Statut réel du projet
+---
 
-**État au 19 novembre 2026 : Phase 1 clôturée comme fondation technique ; Phase 2 en cours.** Le socle multi-entreprises, les rôles/permissions, les parcours livrés, l'internationalisation FR/EN, la CI et la protection de `main` restent la base de référence. Les PRs #131 (détection de doublons et historique des contacts), #132 (mises à jour de dépendances) et #133 (améliorations responsive des factures) sont fusionnées sur `main` ; le commit observé le 19 novembre 2026 est `72d9ce5` (la PR #134, purement documentaire, a été fusionnée ensuite). Le déploiement Vercel Production vérifié est en état `READY` sur ce commit. Cette situation ne signifie ni que toutes les migrations Supabase sont synchronisées, ni que les modules métier sont entièrement terminés, ni que PolyGest est certifié fiscalement.
+## 1. Évolution de la stratégie produit
 
-Éléments présents dans le dépôt :
+La stratégie a évolué le **2 décembre 2026**.
 
-- une application Next.js / React / TypeScript avec inscription, connexion, déconnexion et création d’une première entreprise (authentification Supabase) ;
-- un socle d’internationalisation FR/EN avec préférence linguistique persistante et traductions des parcours actuellement livrés : authentification, récupération du mot de passe, onboarding, tableau de bord, clients/fournisseurs, devis, dépenses, membres, entreprises et acceptation des invitations ;
-- un tableau de bord qui liste les entreprises de l’utilisateur connecté, avec accès aux répertoires clients et fournisseurs ;
-- la gestion des membres par entreprise, avec invitations par e-mail sécurisées, jetons à usage unique et confirmation de l’adresse avant activation par le propriétaire ;
-- un premier module métier : répertoires clients et fournisseurs, avec archivage, sans suppression définitive ;
-- des migrations PostgreSQL : entreprises, profils, appartenances, rôles, permissions, invitations sécurisées, journal d’audit en ajout seul, clients et fournisseurs, avec RLS ;
-- `supabase/migrations/` contient toutes les migrations du dépôt, y compris celles de la Phase 2 (factures brouillons, contrôle de quantité finie, annulation des devis acceptés). Sa présence dans ce dossier n'autorise pas son déploiement : l'état réel de chaque projet hébergé (DEV, Production) se vérifie par un relevé de son historique de migrations, et les migrations du 16 novembre 2026 ne sont pas appliquées en Production. `supabase/phase2-migrations/` ne contient plus de SQL ; il ne conserve que ses règles de livraison ;
-- aucune limite fixe de cinq entreprises par propriétaire dans le MVP ; les quotas éventuels seront définis dans les futures formules d’abonnement ;
-- des tests automatisés d’isolation entre entreprises, de permissions par rôle, de révocation et d’audit, exécutés sur les migrations ;
-- des scripts de sauvegarde et de restauration, et un test de restauration de bout en bout avec données fictives ;
-- un socle de stockage documentaire privé livré et intégré aux fiches clients/fournisseurs : bucket privé, métadonnées isolées, permissions héritées du module, dépôt direct signé et liens de téléchargement de 120 secondes ; le dépôt reste désactivé par défaut (`DOCUMENT_SCANNER_ENABLED=false`) tant que le scanner antivirus n'est pas branché ;
-- un flux de devis : brouillons, transmission avec numérotation interne provisoire `D-AAAA-NNNN`, réponse client (acceptation/refus) et annulation motivée des devis transmis ou acceptés par les rôles autorisés ; le parcours d'annulation d'un devis accepté a été fonctionnellement validé sur DEV le 19 novembre 2026 ; le numéro reste distinct d'un numéro légal de facture et ne constitue aucune certification fiscale ;
-- une première tranche Factures brouillons : SQL, fonctions serveur, tests et interface FR/EN (liste, création autonome ou depuis un devis accepté, consultation, modification des brouillons autonomes et abandon). Le socle de brouillons est indiqué comme appliqué dans les projets hébergés (à reconfirmer par un relevé de l'historique avant toute opération) ; les migrations complémentaires du 16 novembre 2026 sur la quantité finie et l'annulation des devis acceptés sont appliquées et vérifiées sur DEV, mais restent à déployer séparément sur Production après les contrôles requis. Le module reste fermé en Production tant que `POLYGEST_INVOICES_ENABLED` n'est pas explicitement activé après validation ;
-- les dépenses sont encore limitées aux brouillons ;
-- une CI GitHub Actions : lint, build, vérification TypeScript, tests, audit de toutes les dépendances (runtime et développement), ShellCheck, lint SQL et tests sur une pile Supabase locale réelle.
+L’orientation précédente consistait à construire un périmètre fonctionnel très large avant le lancement commercial. La nouvelle orientation consiste à :
 
-**Limites et garde-fous au 19 novembre 2026 :** les devis restent des documents commerciaux et ne sont pas des factures légales. Le lot actuel de factures porte sur les brouillons : aucune émission légale, numérotation fiscale, TVA/taxe configurable complète, certification SECeF/FEC ou règlement n'est réputé livré par le test d'annulation. La migration de base des factures brouillons `20261109161232_factures_brouillons.sql` a été appliquée précédemment ; les migrations `20261116142111_invoice_quantity_finite_check` et `20261116203000_devis_annulation_accepte` sont vérifiées sur DEV mais ne sont pas encore appliquées sur Supabase Production. Le module Factures doit rester fermé en Production jusqu'à une décision distincte. Les dépenses restent limitées aux capacités réellement livrées et testées ; le parcours de dépense détaillée multi-lignes reste à construire/valider. Les règlements, la trésorerie, les budgets, les stocks et la paie restent à achever selon la roadmap. Le scanner antivirus n'est pas intégré et les dépôts documentaires restent désactivés (`DOCUMENT_SCANNER_ENABLED=false`). Les avertissements Supabase, l'absence de préproduction autonome et la formalisation RPO/RTO restent des points de suivi. Avant la mise en service officielle, l'expérience de construction type tableur pour les devis, factures et dépenses, ainsi que le référentiel BPU réutilisable, sont des exigences obligatoires introduites par l'avenant n°2 v0.3. Aucune évolution Phase 2 ne doit être déployée en Production sans migration validée, sauvegarde vérifiée, plan de retour arrière, contrôles d'accès et autorisation explicite.
+1. livrer une **V1 généraliste, cohérente et réellement exploitable** par des TPE/PME ;
+2. ouvrir les abonnements après validation des fonctions essentielles, de la sécurité et des obligations applicables ;
+3. financer les modules plus avancés avec les retours et les revenus des premiers clients ;
+4. préserver l’architecture et les modules existants sans imposer leur achèvement avant le lancement.
 
-Le détail de la clôture et des risques résiduels figure dans [le procès-verbal du 9 novembre 2026](docs/PHASE1_CLOTURE_2026-11-09.md) et dans [l’audit technique du 6 novembre 2026](docs/PHASE1_AUDIT_2026-11-06.md). L’[audit du 4 novembre 2026](docs/PHASE1_AUDIT_2026-11-04.md) et la [checklist historique](docs/PHASE1_CHECKLIST.md) sont conservés comme archives.
+Ce changement est une **réduction et une réorganisation du périmètre de lancement**, pas un abandon de la vision à long terme. Les modules reportés doivent rester documentés et, lorsque nécessaire, être masqués ou désactivés proprement. Ils ne doivent pas être supprimés arbitrairement.
 
-## Documents du projet
+### Public visé
 
-- [Cahier des charges initial v0.1 (PDF)](docs/CAHIER_DES_CHARGES.pdf)
-- [Avenant n°1 v0.2 — Internationalisation et architecture multi-pays](docs/CAHIER_DES_CHARGES_AVENANT_INTERNATIONAL_V0.2.md)
-- [Avenant n°2 v0.3 — Éditeur tabulaire et bordereau de prix unitaires](docs/CAHIER_DES_CHARGES_AVENANT_COMMERCIAL_V0.3.md)
-- [ADR-002 — Internationalisation FR/EN et architecture multi-pays](docs/adr/0002-internationalisation-fr-en-multi-pays.md)
-- [Feuille de route](docs/ROADMAP.md)
-- [Architecture proposée](docs/ARCHITECTURE.md)
-- [Modèle de données initial](docs/MODELE_DONNEES_INITIAL.md)
-- [Procès-verbal de clôture Phase 1 — 9 novembre 2026](docs/PHASE1_CLOTURE_2026-11-09.md)
-- [Audit de la Phase 1 — état vérifié du 6 novembre 2026](docs/PHASE1_AUDIT_2026-11-06.md)
-- [Audit historique de la Phase 1 — 4 novembre 2026](docs/PHASE1_AUDIT_2026-11-04.md)
-- [Audit de préparation commerciale — état initial du 4 novembre 2026](docs/PHASE2_COMMERCIAL_READINESS_AUDIT_2026-11-04.md)
-- [Spécification du stockage privé des documents](docs/STOCKAGE_DOCUMENTS_PRIVES.md)
-- [Checklist historique de la Phase 1](docs/PHASE1_CHECKLIST.md)
-- [Design system PolyGest](docs/POLYGEST_DESIGN_SYSTEM.md)
-- [Norme frontend, sécurité et confidentialité](docs/FRONTEND_SECURITY_STANDARD.md)
-- [Skill frontend PolyGest](skills/chatgpt-5-4-frontend-skill/README.md)
+PolyGest s’adresse notamment aux commerces, prestataires de services, petites entreprises de production, bureaux d’études, entreprises du BTP et autres TPE/PME. Le produit ne doit pas supposer qu’une entreprise exerce une seule activité ou appartient à un secteur unique.
+
+Le noyau fonctionnel doit rester commun. Les particularités d’un secteur seront apportées par des options ou des modules spécialisés, sans rendre le parcours généraliste dépendant d’un métier particulier.
+
+## 2. Périmètre cible de la V1 commerciale
+
+Les catégories ci-dessous décrivent le **périmètre cible**, et non une déclaration que toutes les fonctions sont déjà développées ou disponibles en Production.
+
+### A — Indispensable au lancement
+
+| Domaine | Résultat attendu pour la V1 |
+|---|---|
+| Comptes et entreprises | Inscription, connexion, plusieurs entreprises par compte et gestion des membres |
+| Sécurité des accès | Rôles et permissions appliqués côté serveur et en base ; isolation stricte des données entre entreprises |
+| Clients et fournisseurs | Répertoires simples, recherche, consultation et archivage |
+| Ventes | Création et suivi des devis, états clairs et historique des actions |
+| Facturation | Factures définitives uniquement après validation des règles fiscales applicables à l’entreprise ; conservation des brouillons et des statuts |
+| Règlements | Enregistrement des paiements complets ou partiels, suivi des montants encaissés et des soldes dus |
+| Dépenses | Saisie des dépenses courantes, catégories et suivi de leur état |
+| Tableau de bord | Indicateurs distincts : montants facturés, montants encaissés, dépenses, créances et soldes à recevoir |
+| Démarrage client | Parcours d’accueil simple et essai gratuit de 14 jours, sous réserve de sa mise en œuvre et de sa validation technique |
+| Abonnement | Souscription et paiement avec un parcours initial simple ; vérification humaine de la preuve de paiement et activation tracée de l’abonnement |
+| Exploitation | Sauvegardes et restauration vérifiables, journalisation, gestion des erreurs, surveillance et procédure de support |
+
+La V1 doit privilégier la fiabilité des parcours courants plutôt que le nombre d’écrans ou de modules. Une fonction ne doit être présentée comme disponible que lorsque son parcours, ses permissions, ses tests et son état de déploiement ont été vérifiés.
+
+### B — Après le lancement, selon les besoins clients
+
+Ces capacités seront priorisées à partir des retours d’usage et des revenus :
+
+- trésorerie plus complète, caisses multiples, comptes et transferts ;
+- budgets et suivi de rentabilité plus détaillés ;
+- stocks avancés, inventaires et mouvements ;
+- achats et suivi des fournisseurs plus avancés ;
+- CRM et suivi commercial approfondi ;
+- projets, tâches, temps et coûts ;
+- processus d’approbation et délégations avancés ;
+- rapports personnalisés et automatisations ;
+- paiements récurrents et automatisation des abonnements ;
+- intégrations Mobile Money ou bancaires après vérification des prestataires, contrats, API et obligations.
+
+### C — Vision à long terme
+
+Ces domaines ne sont pas des conditions de lancement de la V1 :
+
+- gestion complète des ressources humaines et paie ;
+- comptabilité complète et rapprochement bancaire ;
+- API publique et écosystème d’intégrations avancées ;
+- gestion multi-sites avancée ;
+- intelligence artificielle, analyses avancées et BI ;
+- application mobile native et fonctionnement hors ligne ;
+- automatisations et workflows complexes.
+
+Leur mise en œuvre dépendra de la demande, de la capacité financière, des risques et des validations réglementaires nécessaires.
+
+## 3. Éditeur de documents et BPU : périmètre retenu
+
+Pour limiter le coût et la durée de réalisation avant lancement, le périmètre intermédiaire retenu est le suivant :
+
+- un **BPU simple** permettant d’enregistrer et de réutiliser des articles ou prestations, avec désignation, unité et prix ;
+- la possibilité de **coller plusieurs lignes** depuis un tableur ou un texte structuré ;
+- une vérification des lignes et des totaux avant enregistrement ;
+- le recalcul et la validation définitifs côté serveur ;
+- la conservation des valeurs historiques des documents déjà créés.
+
+L’import de fichiers CSV/XLSX, les fonctions avancées de tableur et les automatisations d’import sont reportés après le lancement.
+
+**Point contractuel à traiter :** l’avenant n°2 v0.3 actuellement présent dans le dépôt décrit un éditeur tabulaire et un BPU plus complets comme conditions préalables à la mise en service. Le choix du périmètre intermédiaire ne modifie pas, à lui seul, cet engagement documentaire. Une dérogation ou un avenant écrit, daté et approuvé par le propriétaire doit donc être formalisé avant de considérer l’exigence initiale comme remplacée. Tant que ce document n’existe pas, la divergence doit rester explicitement signalée.
+
+## 4. Fiscalité et périmètre géographique
+
+L’objectif est de servir des PME relevant de différents régimes, et non de limiter le produit à un régime fiscal unique.
+
+Cela ne signifie pas qu’une même configuration de facture convient à toutes les entreprises. Avant d’autoriser l’émission d’une facture définitive, il faut identifier et vérifier, pour le pays et le régime concernés :
+
+- les mentions obligatoires ;
+- les règles de numérotation et de conservation ;
+- les taxes, taux, exonérations et arrondis applicables ;
+- les obligations de transmission, d’archivage ou de certification ;
+- les règles propres au type d’activité, lorsqu’elles existent.
+
+Le Burkina Faso constitue le premier marché de référence. Les règles doivent être vérifiées auprès de sources officielles et de professionnels compétents. Les adaptations aux autres pays seront traitées séparément.
+
+**Aucune certification SECeF, FEC ou conformité fiscale officielle ne doit être revendiquée sans preuve d’une intégration et d’une validation correspondant exactement à l’obligation concernée.** Un devis, un brouillon de facture ou une numérotation interne ne constitue pas une facture fiscale certifiée.
+
+## 5. État fonctionnel : livré, partiel ou à construire
+
+Ce tableau sépare l’existence de code de la disponibilité réelle d’un parcours pour un client.
+
+| Domaine | État de référence connu au 2 décembre 2026 |
+|---|---|
+| Authentification et base multi-entreprises | Socle applicatif déjà présent ; la compatibilité du schéma Production comporte toutefois un blocage documenté ci-dessous |
+| Membres, rôles et invitations | Fonctions présentes dans le dépôt ; les droits et l’isolation doivent continuer à être vérifiés sur chaque parcours |
+| Clients et fournisseurs | Premier module présent, avec archivage |
+| Devis | Flux de brouillon, transmission, réponse et annulation motivée présent dans le code ; le numéro interne n’est pas un numéro fiscal |
+| Factures | **Brouillons uniquement** dans le périmètre fonctionnel actuellement documenté ; pas d’émission légale ni de règlement complet réputé livré |
+| Dépenses | Capacités encore limitées aux brouillons ; le parcours détaillé multi-lignes reste à réaliser et valider |
+| Règlements et créances | À construire ou compléter avant de satisfaire le périmètre V1 |
+| Tableau de bord financier V1 | À compléter avec des indicateurs rapprochés des opérations réellement enregistrées |
+| Essai de 14 jours et abonnements | Cible commerciale ; ne pas considérer le parcours comme opérationnel tant que l’implémentation, les contrôles serveur et les essais ne sont pas validés |
+| BPU simple et collage multi-lignes | Périmètre de réalisation retenu ; ne pas le confondre avec une fonction déjà livrée |
+| Modules B et C | Reportés selon la stratégie de lancement |
+
+Un statut « présent dans le dépôt » ne signifie pas automatiquement « testé », « déployé », « activé », « compatible avec le schéma Production » ou « utilisable par un client ». Ces statuts doivent être suivis séparément.
+
+## 6. Alerte importante — écart de schéma entre le dépôt et Supabase Production
+
+Un audit en **lecture seule** réalisé le 2 décembre 2026 a relevé un écart important entre l’état du dépôt et les historiques de migrations des projets Supabase. Il ne s’agissait pas d’une opération de correction : aucune migration, modification de schéma ou écriture en Production n’a été autorisée ni effectuée dans le cadre de cet audit.
+
+Constats enregistrés à cette date :
+
+- le dépôt sur la branche principale contenait 29 fichiers de migration ;
+- l’historique de Supabase Production présentait 22 migrations ;
+- sept migrations présentes dans le dépôt n’étaient pas enregistrées comme appliquées en Production :
+  - 20261127110954 — company activity codes ;
+  - 20261127170718 — projects core ;
+  - 20261130124310 — projects weighted progress ;
+  - 20261130163316 — projects BTP contract lifecycle ;
+  - 20261201114058 — account trial access control ;
+  - 20261201160921 — harden internal table service role access ;
+  - 20261201173038 — fix project tasks select policy.
+- DEV présentait 30 migrations, dont une migration supplémentaire absente du dépôt : 20261201195455_revoke_service_role_company_access_status ;
+- trois versions de migrations dans l’historique DEV utilisaient des horodatages différents de ceux des fichiers du dépôt, même lorsque les noms et le SQL comparés étaient équivalents ;
+- le SQL de certaines migrations de projets n’était pas encore comparé intégralement entre DEV et le dépôt lors de cet état des lieux.
+
+L’audit a également constaté que le schéma Production ne contenait pas la fonction public.create_company_with_activities ni la colonne companies.activity_codes, alors que le code de l’application les référence dans le parcours de création d’entreprise et le tableau de bord. Les objets app.account_access et app.company_billing_accounts étaient également absents du schéma inspecté.
+
+**Conséquence :** le parcours applicatif qui dépend de ces objets ne peut pas être considéré comme compatible avec le schéma Production relevé. Ce point doit être traité comme un blocage de mise en service, et non contourné par une activation de fonctionnalité.
+
+Avant toute opération future sur une base hébergée, il faudra refaire un relevé des migrations et des objets réels, comparer les fichiers SQL complets, vérifier les privilèges effectifs (y compris les droits hérités de PUBLIC), confirmer le projet cible, contrôler une sauvegarde restaurable, préparer un plan de retour arrière et obtenir une autorisation spécifique.
+
+Les migrations ne doivent jamais être appliquées, réparées ou réinitialisées sur Production par simple déduction à partir des numéros de version. Une commande de réparation de l’historique ne remplace pas l’exécution ni la validation du SQL.
+
+## 7. Architecture et principes techniques
+
+Le socle technique du projet repose notamment sur :
+
+- Next.js, React et TypeScript pour l’application web ;
+- Supabase et PostgreSQL pour les données et l’authentification ;
+- des politiques d’accès en base (RLS) et des contrôles d’autorisation côté serveur ;
+- une interface responsive et une internationalisation français/anglais ;
+- des tests automatisés, une intégration continue et des migrations versionnées.
+
+Principes non négociables :
+
+1. **Isolation des entreprises :** chaque lecture et écriture doit être limitée à l’entreprise autorisée, côté serveur et en base.
+2. **Moindre privilège :** les rôles et permissions sont vérifiés sur les actions serveur, pas seulement par masquage d’éléments d’interface.
+3. **Traçabilité :** les actions financières et les changements sensibles sont journalisés ; les corrections ne doivent pas effacer l’historique.
+4. **Données financières fiables :** les totaux sont recalculés et validés côté serveur ; les transferts internes ne doivent pas être comptés comme des recettes ou dépenses.
+5. **Confidentialité :** secrets côté serveur, stockage privé, accès temporaires et absence de données réelles dans les tests.
+6. **Internationalisation :** langue, pays légal, devise, fuseau horaire et régime fiscal sont des paramètres indépendants.
+7. **Activation maîtrisée :** une fonctionnalité peut rester désactivée tant que ses dépendances, son schéma, ses tests et son autorisation de mise en service ne sont pas prêts.
+
+## 8. Environnements, sécurité et livraison
+
+Les environnements de développement, de prévisualisation et de Production doivent être isolés.
+
+- Une Preview ne doit jamais utiliser les secrets ni les données de Supabase Production.
+- Les variables d’environnement doivent être limitées à l’environnement et, lorsque nécessaire, à la branche concernés.
+- Les changements de schéma doivent d’abord être testés sur un environnement non productif représentatif.
+- Une migration, une modification de configuration et un déploiement sont des opérations distinctes qui exigent chacune les contrôles et autorisations correspondants.
+- La branche principale est reliée au processus de livraison Production ; toute fusion susceptible de déclencher ce processus doit être traitée comme une opération de Production.
+- Les branches de documentation ou de fonctionnalité peuvent déclencher un déploiement Preview selon la configuration Vercel ; une Preview n’est sûre que si ses ressources et ses secrets sont isolés.
+- Les sauvegardes doivent être accompagnées de tests de restauration. Les sauvegardes de base de données ne garantissent pas nécessairement la sauvegarde des objets binaires du stockage.
+- La CI doit contrôler au minimum le lint, le typage, le build, les tests et les dépendances.
+
+**Aucune modification de la base Supabase Production, application de migration, modification de configuration Production ou livraison Production ne doit être effectuée sans autorisation explicite distincte.** Une validation de code ou une réussite de CI n’accorde pas cette autorisation.
+
+Les variables de fonctionnalité peuvent aider à garder un module fermé, mais elles ne remplacent jamais les permissions serveur et les contrôles de sécurité en base.
+
+## 9. Modèle commercial de départ
+
+Le parcours commercial visé est volontairement simple :
+
+1. création du compte et de l’entreprise ;
+2. essai gratuit de 14 jours ;
+3. présentation claire de l’offre et du prix ;
+4. paiement via un moyen disponible et vérifiable ;
+5. contrôle de la preuve de paiement par l’équipe ;
+6. activation de l’abonnement avec date, formule et trace d’audit ;
+7. renouvellement et assistance selon une procédure documentée.
+
+L’automatisation des paiements récurrents, les intégrations bancaires et Mobile Money et la gestion avancée des abonnements ne sont pas des prérequis de la première version commerciale.
+
+Aucun abonnement ne doit être marqué payé ou actif sur la seule base d’une déclaration non vérifiée. Les règles de période d’essai, d’expiration, de suspension et de réactivation doivent être appliquées côté serveur.
+
+## 10. Gouvernance documentaire
+
+Ce README sert de **page d’orientation et de synthèse stratégique** à compter du 2 décembre 2026. Il ne remplace pas les spécifications détaillées, les contrats, les procédures de sécurité ni les preuves d’exécution.
+
+Les documents existants peuvent encore contenir l’ancienne priorisation, en particulier la feuille de route et l’avenant commercial v0.3. Ils devront être réconciliés dans des changements documentaires distincts. Jusqu’à l’approbation d’un avenant ou d’une dérogation écrite, les obligations contractuelles existantes ne doivent pas être considérées comme annulées.
+
+Une décision de périmètre doit préciser au minimum : ce qui est inclus, ce qui est reporté, les critères d’acceptation, les risques acceptés, les impacts contractuels et la personne qui l’approuve.
+
+## 11. Documents de référence
+
+- [Feuille de route détaillée](docs/ROADMAP.md)
+- [Cahier des charges initial](docs/CAHIER_DES_CHARGES.pdf)
+- [Avenant n°1 — Internationalisation et architecture multi-pays](docs/CAHIER_DES_CHARGES_AVENANT_INTERNATIONAL_V0.2.md)
+- [Avenant n°2 — Éditeur tabulaire et BPU](docs/CAHIER_DES_CHARGES_AVENANT_COMMERCIAL_V0.3.md)
+- [Architecture](docs/ARCHITECTURE.md)
 - [Spécification fonctionnelle — Devis et factures](docs/SPECIFICATION_FONCTIONNELLE_DEVIS_FACTURES.md)
-- [Modèle de données — Devis et factures](docs/MODELE_DONNEES_DEVIS_FACTURES.md)
-- [Référentiel de conformité fiscale — Facturation au Burkina Faso](docs/CONFORMITE_FISCALE_BURKINA_FACTURATION.md)
+- [Conformité fiscale — Facturation au Burkina Faso](docs/CONFORMITE_FISCALE_BURKINA_FACTURATION.md)
 - [Matrice fiscale de référence — Burkina Faso 2026](docs/MATRICE_FISCALE_BURKINA_2026.md)
+- [Norme frontend, sécurité et confidentialité](docs/FRONTEND_SECURITY_STANDARD.md)
 - [Sécurité et confidentialité](SECURITY.md)
 - [Contribution au projet](CONTRIBUTING.md)
 
-## Problème à résoudre
+## 12. Licence
 
-De nombreux entrepreneurs gèrent encore les clients, factures, paiements, dépenses, budgets et dossiers du personnel dans des fichiers ou applications séparés. Cela peut rendre difficile la consolidation des chiffres, le suivi des échéances et la préparation de rapports cohérents.
-
-Le projet cherche à proposer une plateforme cohérente, accessible et progressive, avec des fonctionnalités communes aux différents métiers et des modules optionnels selon l’activité.
-
-## Vision et objectifs
-
-1. Centraliser les informations et opérations de gestion d’une entreprise.
-2. Aider le dirigeant à suivre les recettes, dépenses, créances, dettes et trésorerie.
-3. Comparer les budgets prévisionnels aux opérations réellement enregistrées.
-4. Simplifier la gestion administrative du personnel et la préparation de la paie.
-5. Fournir des tableaux de bord et des rapports exportables.
-6. Protéger strictement les données de chaque entreprise.
-7. Adapter les paramètres comptables, fiscaux et sociaux au pays et au régime applicables.
-8. Permettre l’utilisation sur ordinateur, tablette et smartphone.
-
-## Utilisateurs visés
-
-- Entrepreneurs et dirigeants de TPE/PME ;
-- responsables administratifs et financiers ;
-- comptables et gestionnaires de paie ;
-- responsables RH ;
-- responsables de ventes, achats, stocks ou projets ;
-- collaborateurs disposant de droits limités ;
-- administrateurs techniques de la plateforme, avec accès contrôlé et journalisé.
-
-## Modules envisagés
-
-| Module | Capacités cibles |
-|---|---|
-| Entreprise et administration | Profil, agences, exercices, paramètres et utilisateurs |
-| Clients et fournisseurs | Contacts, historique, contrats, créances et dettes |
-| Ventes et facturation | Devis, commandes, factures, avoirs, paiements et relances |
-| Achats et dépenses | Achats, frais, justificatifs et approbations |
-| Trésorerie | Caisses, banques, moyens de paiement et rapprochements |
-| Budget et rentabilité | Prévisions, réalisations, écarts et indicateurs |
-| Personnel et paie | Employés, contrats, absences, primes, retenues et bulletins |
-| Produits et stocks | Catalogue, mouvements, inventaire et alertes |
-| Projets et prestations | Tâches, responsables, délais, coûts et avancement |
-| Comptabilité | Journaux, écritures et états selon le régime applicable |
-| Équipements | Immobilisations, affectations et maintenance |
-| Rapports et documents | Tableaux de bord, exports PDF/Excel et archivage |
-
-Le MVP ne doit pas tout inclure dès le lancement. La priorisation proposée est décrite dans [la feuille de route](docs/ROADMAP.md). La construction des devis, factures et dépenses au moyen d'un éditeur tabulaire fluide, ainsi que le BPU réutilisable, constituent toutefois une condition obligatoire de mise en service selon l'avenant n°2 v0.3.
-
-## Principes structurants
-
-- **Multi-entreprises :** chaque entreprise dispose d’un espace de données isolé.
-- **Accès par rôle :** les droits sont attribués selon les responsabilités, et pas uniquement selon l’écran affiché.
-- **Traçabilité :** les opérations financières validées doivent laisser une trace ; les corrections sensibles sont journalisées et, lorsque nécessaire, réalisées par contre-écriture.
-- **Paramètres datés :** les règles de paie, taxes et comptabilité doivent être configurables par pays, période et régime, et vérifiées avant usage réel.
-- **Confidentialité par défaut :** accès minimal, stockage privé des pièces sensibles, sauvegardes et tests de restauration.
-- **Mobile-first pragmatique :** les tâches courantes doivent être utilisables sur un smartphone.
-- **Internationalisation :** PolyGest est international dès sa conception ; les langues initiales sont le français et l’anglais. Langue utilisateur, pays légal, devise, fuseau horaire et paramètres réglementaires restent indépendants et ne sont jamais déduits les uns des autres.
-
-## Architecture technique proposée
-
-La proposition initiale est une application web fondée sur :
-
-- **Next.js + TypeScript** pour l’application ;
-- **PostgreSQL** pour les données relationnelles ;
-- **Supabase** comme option pour PostgreSQL, l’authentification et le stockage privé ;
-- une interface responsive ;
-- des tests automatisés pour les règles métier, la paie, la trésorerie et l’isolation des entreprises.
-
-Ces choix devront être confirmés selon les coûts, contraintes d’hébergement, exigences de conformité et besoins d’exploitation. Voir [l’architecture](docs/ARCHITECTURE.md) et [ADR-001](docs/adr/0001-socle-technique.md).
-
-## Périmètre indicatif du MVP
-
-Le premier incrément vise à permettre à une entreprise de :
-
-- créer son espace et inviter des utilisateurs avec des rôles ;
-- saisir clients et fournisseurs ;
-- créer des devis et factures ;
-- enregistrer encaissements et dépenses ;
-- suivre quelques comptes de trésorerie et budgets ;
-- consulter un tableau de bord réel et exporter des rapports de base.
-
-La paie de base fait partie du MVP P0, mais sera développée après la fondation commerciale et financière et restera en simulation tant que les règles locales ne seront pas validées par un professionnel compétent. L’internationalisation de l’interface FR/EN et les fondations régionales sont transversales et doivent être préparées tôt ; les adaptateurs réglementaires de nouveaux pays, la comptabilité complète, les conversions de devises avancées et les intégrations de paiement restent des évolutions progressives.
-
-## Sécurité et conformité
-
-Aucune donnée réelle d’entreprise, de client ou de paie ne doit être utilisée tant que l’authentification, les contrôles d’accès, l’isolation multi-entreprises, les sauvegardes et les procédures d’exploitation n’ont pas été validés.
-
-Le système devra respecter le cadre applicable au Burkina Faso, notamment les obligations comptables, fiscales, sociales et de protection des données. Les règles exactes, taux, plafonds, formulaires et obligations devront être vérifiés auprès de sources officielles et de professionnels habilités avant la mise en production. Ce projet ne remplace pas les conseils d’un comptable, d’un fiscaliste ou d’un spécialiste de la paie.
-
-## Démarrage du développement
-
-1. Terminer la consolidation de la Phase 1 ([audit vérifié](docs/PHASE1_AUDIT_2026-11-04.md)).
-2. Valider le cahier des charges, le périmètre MVP et la matrice des rôles.
-3. Finaliser l’authentification et l’intégration à la base dans un environnement de test.
-4. Développer un premier flux métier complet, avec permissions et tests.
-5. Valider l’exploitation, la restauration, la conformité et les contrôles de sécurité avant toute mise en production.
-
-## Licence
-
-La licence n’a pas encore été choisie. Clarifier la licence et les droits associés avant toute réutilisation ou redistribution du code à des fins de production.
+La licence du projet reste à confirmer. Les droits de réutilisation et de redistribution doivent être clarifiés avant toute publication ou réutilisation du code à des fins commerciales.
