@@ -1,183 +1,410 @@
 # Feuille de route PolyGest
 
-**Référence fonctionnelle :** cahier des charges v0.1 du 19 octobre 2026, complété par les avenants n°1 v0.2 (5 novembre 2026) et n°2 v0.3 (19 novembre 2026).  
-**Mise à jour :** 19 novembre 2026.
+**Date de référence :** 2 décembre 2026.  
+**Orientation produit :** V1 généraliste pour les TPE/PME, avec lancement progressif et extensions financées par les premiers revenus.  
+**Marché de lancement :** Burkina Faso ; interface française et anglaise.
 
-Cette feuille de route traduit le cahier des charges applicable (v0.1 + avenant v0.2) en phases de réalisation. En cas de divergence, le cahier des charges consolidé prévaut. Toute évolution du périmètre doit être documentée et approuvée dans une nouvelle version ou un nouvel avenant.
+Cette feuille de route applique le changement de stratégie décidé le 2 décembre 2026 et complète le [README](../README.md), qui constitue la page d'orientation du projet.
 
-Une priorité **P0** signifie qu’une capacité appartient au MVP ; elle ne signifie pas qu’elle doit être développée avant les fondations techniques. Les phases organisent l’ordre de réalisation, tandis que les priorités définissent le périmètre de livraison.
+> **Important — statut du document :** cette feuille de route décrit le périmètre produit retenu et l'ordre de réalisation. Elle ne prouve pas qu'une fonctionnalité est codée, testée, déployée ou disponible en Production. Les obligations des cahiers des charges et avenants antérieurs restent applicables tant qu'une modification écrite n'a pas été formellement approuvée.
 
-## 1. État documentaire du projet
+---
 
-D’après les éléments de suivi actuellement consignés dans le dépôt :
+## 1. Nouvelle stratégie et règles de priorisation
 
-- **Phase 0 — Cadrage :** cahier des charges v0.1 complété par l’avenant international v0.2 ; la région d'hébergement et les marchés réglementaires ultérieurs restent à arbitrer.
-- **Phase 1 — Fondation :** clôturée le 9 novembre 2026 comme socle technique accepté. Les parcours principaux ont été vérifiés par le propriétaire en production ; la CI requise et le déploiement de référence sont documentés ; la branche `main` est protégée avec les deux contrôles obligatoires. La base Production est saine et ses migrations de Phase 1 sont synchronisées. La clôture conserve des réserves explicites : pas de scanner antivirus (documents toujours fermés), pas d’environnement de préproduction autonome, RPO/RTO à formaliser, avertissements Supabase à suivre et protection native des mots de passe compromis indisponible sur l’offre Free.
-- **Phase 2 — Gestion quotidienne :** ouverte le 9 novembre 2026 et toujours en cours. Les évolutions Contacts #131, dépendances #132 et interface responsive Factures #133 sont fusionnées ; le commit `main` observé le 19 novembre est `72d9ce5` (la PR #134, purement documentaire, a été fusionnée ensuite). La fondation Factures brouillons `20261109161232` est indiquée comme appliquée sur les projets hébergés (à reconfirmer par un relevé de l'historique de chaque projet). En DEV, les migrations `20261116142111_invoice_quantity_finite_check` et `20261116203000_devis_annulation_accepte` ont été appliquées et vérifiées. Le 19 novembre, le propriétaire a validé le parcours fonctionnel DEV d'abandon d'un brouillon de facture issu d'un devis, puis d'annulation du devis accepté ; les statuts et événements d'audit ont été contrôlés en lecture seule. Ces deux migrations complémentaires restent à appliquer en Production après sauvegarde vérifiée, dry-run ciblé, plan de retour arrière et autorisation distincte. Le module Factures reste fermé en Production. L'éditeur tabulaire type Excel et le BPU réutilisable deviennent une condition P0 obligatoire avant mise en service ; dépenses détaillées multi-lignes, règlements, trésorerie, budgets, exports et autres capacités restent à réaliser ou valider selon les critères d'acceptation.
-- **Phase 3 — Personnel et paie de base :** non déclarée terminée ; elle fait partie du MVP P0.
-- **Phases 4 et suivantes :** extensions et stabilisation selon les priorités du cahier des charges.
+La stratégie précédente consistait à atteindre un périmètre fonctionnel étendu avant toute commercialisation. Depuis le 2 décembre 2026, PolyGest adopte une stratégie de lancement plus progressive :
 
-Cet état est un relevé actualisé au 19 novembre 2026 à partir des contrôles du dépôt, des vérifications DEV et des contrôles en lecture seule. Les statuts « code fusionné », « déployé », « migration appliquée », « testé », « validé » et « disponible en production » restent distincts. Chaque nouveau statut Phase 2 doit rester relié à des résultats vérifiables.
+1. construire une V1 généraliste, cohérente et fiable pour les opérations quotidiennes d'une TPE/PME ;
+2. valider les parcours essentiels, la sécurité, les obligations fiscales applicables et l'exploitation ;
+3. lancer les abonnements avec un parcours de paiement initialement simple et vérifié ;
+4. prioriser les fonctions avancées selon les besoins observés chez les premiers clients et les revenus ;
+5. préserver les modules existants et la vision à long terme, sans les imposer comme prérequis au lancement.
 
-## 2. Phase 0 — Cadrage et décisions
+Le produit vise différents secteurs : commerce, services, production, BTP et autres activités. Le socle commun ne doit pas dépendre d'un seul métier. Les fonctions spécialisées restent modulaires.
 
-- Confirmer le périmètre MVP, les utilisateurs cibles et les rôles.
-- Consigner le nom commercial, la licence et le modèle économique retenus.
-- Arbitrer les décisions ouvertes relatives à l’hébergement, à la région, aux données personnelles et aux accès administratifs.
-- Définir les exigences réglementaires à faire vérifier par des professionnels compétents au Burkina Faso.
-- Définir la politique de sauvegarde, les objectifs RPO/RTO et la procédure d’incident.
-- Transformer les exigences identifiées dans le cahier des charges en backlog traçable.
+### 1.1 Catégories de périmètre
 
-**Livrable :** cadrage versionné, décisions consignées, backlog priorisé et critères d’acceptation.
+| Catégorie | Signification | Règle |
+|---|---|---|
+| **A — V1 indispensable** | Fonction sans laquelle la promesse commerciale de base n'est pas tenue | À réaliser, stabiliser et valider avant le lancement |
+| **B — Après lancement** | Amélioration utile, mais non bloquante pour la première version commerciale | À prioriser selon les retours clients, les coûts et les revenus |
+| **C — Long terme** | Domaine avancé ou spécialisé | À planifier lorsque le financement, la demande et les validations le justifient |
 
-## 3. Phase 1 — Fondation technique et multi-entreprises — clôturée le 9 novembre 2026
+Ces catégories remplacent la priorisation opérationnelle précédente pour organiser le travail. Elles ne modifient pas automatiquement les engagements contractuels des documents existants.
 
-- Stabiliser l’application Next.js / TypeScript et les environnements développement, préproduction et production.
-- Mettre en place l’authentification, les profils, la création d’entreprise et l’invitation des membres.
-- Formaliser les rôles et permissions par entreprise, module et action.
-- Garantir l’isolation des données par entreprise côté serveur et au niveau de la base de données (RLS lorsque retenu).
-- Mettre en place le journal d’audit des actions sensibles.
-- Vérifier les migrations sur une base neuve et dans un environnement non productif.
-- Sécuriser les fichiers privés, les secrets et les configurations.
-- Vérifier la CI, les dépendances et les procédures de sauvegarde/restauration.
+### 1.2 Décisions de périmètre à formaliser
 
-**Critères de sortie atteints pour la clôture de la fondation :** matrice d’accès et isolation interentreprises couvertes par les tests de base ; CI requise vérifiée ; branche `main` protégée ; sauvegarde/restauration de référence testée en environnement isolé ; application Production vérifiée manuellement par le propriétaire. Cette clôture n’emporte pas validation fiscale, certification de conformité exhaustive ou validation de tous les modules futurs. Les réserves et preuves sont listées dans [le procès-verbal de clôture du 9 novembre 2026](PHASE1_CLOTURE_2026-11-09.md). Aucune migration Phase 2 ne doit être appliquée en Production sans sauvegarde, plan de retour arrière et validation de l’environnement cible.
+Deux décisions stratégiques créent une divergence avec les documents contractuels actuels :
 
-### 3.1 Chantier transversal — internationalisation FR/EN
+- **Éditeur/BPU :** l'avenant n°2 v0.3 prévoit un éditeur tabulaire plus complet et un BPU comme conditions avant mise en service. Le périmètre intermédiaire retenu (BPU simple et collage de lignes, import CSV/XLSX reporté) exige une dérogation écrite ou un avenant approuvé avant de considérer l'exigence initiale comme remplacée.
+- **Paie :** le cahier des charges et la roadmap antérieurs classent la paie de base en P0. La nouvelle stratégie la place en catégorie C, après lancement. Cette reclassification doit être formalisée par une modification écrite approuvée.
 
-Ce chantier s'ajoute à la fondation, sans remplacer les contrôles de sécurité ou les priorités métier existantes.
+En attendant ces actes, les anciennes obligations ne doivent pas être considérées comme annulées. Le registre des décisions doit conserver la date, le décideur, le périmètre modifié et les conséquences contractuelles.
 
-**État au 6 novembre 2026 :** ADR-002, le socle `next-intl`, la préférence linguistique persistante, le proxy combiné à Supabase SSR et les catalogues FR/EN sont intégrés. Les parcours actuellement livrés et traduits couvrent l'authentification, la récupération du mot de passe, l'onboarding, le tableau de bord, les clients/fournisseurs, les devis, les dépenses, la gestion des membres et des entreprises ainsi que l'acceptation des invitations. Les PRs #87, #88, #91, #92 et #95 à #103 constituent les principaux lots de cette livraison.
+---
 
-**Poursuite du chantier :**
-- Maintenir la parité des catalogues FR/EN pour chaque nouvelle page, état de chargement, état vide, succès, erreur et refus de permission.
-- Localiser les e-mails et notifications lorsqu'ils sont ajoutés ou étendus.
-- Étendre les formatters localisés à chaque nouveau module, en gardant séparés langue, devise, pays légal et fuseau horaire.
-- Compléter les tests automatisés de routes, sessions, invitations, permissions, accessibilité et isolation pour les deux langues.
-- Vérifier les parcours de bout en bout sur les environnements hébergés avant d'activer de nouvelles routes ou fonctionnalités.
+## 2. Périmètre fonctionnel cible
 
-**Critères de sortie :** les routes françaises restent compatibles ; les parcours localisés disposent d'une préférence FR/EN persistante et d'un proxy Supabase SSR fonctionnel ; les catalogues sont complets pour chaque module effectivement livré ; le formatage et les tests sont vérifiés pour les deux langues. La parité des futurs modules reste obligatoire à mesure de leur développement.
+### 2.1 Catégorie A — V1 indispensable
 
-### 3.2 Paramètres régionaux
-
-Réutiliser et auditer `companies.country_code`, `companies.default_currency` et `companies.timezone`. Utiliser ISO 3166-1 alpha-2, ISO 4217 et IANA. Les montants restent décimaux en base. Ne jamais additionner des devises différentes sans conversion documentée, datée et traçable.
-
-## 4. Phase 2 — Gestion commerciale et financière quotidienne (MVP P0)
-
-### 4.1 État du lot — factures brouillons et annulation des devis acceptés
-
-Le code de la tranche Factures brouillons est présent et inclut la liste, la création autonome ou depuis un devis accepté, la consultation, la modification des brouillons autonomes et l'abandon d'un brouillon. La migration de base `20261109161232_factures_brouillons.sql` est indiquée comme appliquée sur les projets hébergés (à reconfirmer par un relevé de l'historique de chaque projet).
-
-Les contrôles du 19 novembre 2026 ont confirmé sur DEV :
-- migration `20261116142111_invoice_quantity_finite_check` appliquée ;
-- migration `20261116203000_devis_annulation_accepte` appliquée ; fonction `public.cancel_quote` vérifiée pour les statuts `sent` et `accepted`, l'exigence d'un motif et la traçabilité du statut antérieur ;
-- test fonctionnel du devis de démonstration `D-2026-0001` : le brouillon de facture associé a été abandonné (statut `abandoned_draft`), puis le devis accepté a été annulé (statut `cancelled`) ; les motifs et événements `invoices.draft_abandoned` et `quotes.cancelled` ont été vérifiés dans le journal d'audit.
-
-Ces résultats valident le scénario testé sur DEV, pas l'ensemble du module Factures ni une émission légale. Les deux migrations complémentaires du 16 novembre ne sont pas encore appliquées sur Production. Le code applicatif du commit `72d9ce5` est déployé sur Vercel Production en état `READY`, mais le module Factures doit rester fermé tant que `POLYGEST_INVOICES_ENABLED` n'est pas activé après décision de mise en service. Aucun contrôle DEV n'autorise implicitement une opération en Production.
-
-**Avant toute application Production :** vérifier une sauvegarde récente/restaurable, exécuter un dry-run qui liste exactement les deux migrations attendues, confirmer l'environnement et le projet cible, préparer le retour arrière, puis obtenir l'autorisation explicite. Ne pas appliquer d'autres migrations dans cette opération.
-
-**Périmètre effectivement testé :** brouillon non émis, abandon conservant le document et son motif, annulation motivée d'un devis accepté et audit. Numérotation légale, taxes/TVA, snapshots fiscaux, émission, certification, paiements, acomptes, factures de situation et avoirs/corrections restent hors de cette validation et nécessitent des lots et validations distincts.
-
-### 4.2 Sous-chantier obligatoire avant mise en service — éditeur tabulaire et BPU
-
-L'avenant n°2 v0.3 introduit une exigence P0 : la construction des devis, factures et dépenses doit offrir une expérience fluide inspirée d'Excel, et le BPU doit devenir un référentiel de prix réutilisable. Ce sous-chantier est une **condition obligatoire de sortie du MVP avant mise en service officielle**.
-
-Le périmètre à réaliser comprend :
-- éditeur de lignes commun, adapté à chaque document : désignation, unité, quantité, prix unitaire, remises et taxes autorisées, total de ligne ;
-- ajout, insertion, duplication, suppression et réorganisation de lignes ;
-- saisie au clavier, collage multi-cellules depuis un tableur et aperçu/validation avant import ;
-- calculs immédiats côté interface, recalculs et validations autoritaires côté serveur ;
-- BPU par entreprise avec codes, désignations, catégories, unités, prix, devise, dates/états, recherche et droits ;
-- sélection d'éléments BPU dans les documents sans modification rétroactive des documents historiques ;
-- import/export contrôlé CSV/XLSX et génération PDF des documents selon leur statut ;
-- expérience responsive ordinateur/tablette/mobile et parité FR/EN ;
-- contrôles de permissions, RLS, isolation interentreprises et audit sur les opérations sensibles.
-
-**Critères de sortie :** critères TAB-01 à TAB-18 de l'avenant v0.3 testés ; totaux rapprochés d'un tableur de référence ; collage/import avec aperçu et erreurs contrôlées ; BPU réutilisable sans altération rétroactive ; tests clavier, mobile, FR/EN, permissions et audit réussis ; validation manuelle du propriétaire. Les limites de volume et la liste finale des colonnes doivent être fixées pendant la conception détaillée.
-
-### 4.3 Périmètre métier restant de la Phase 2
-
-- Répertoires clients et fournisseurs, historique et qualité des données.
-- Devis, lignes de devis, acceptation/refus, annulation motivée et conversion en facture.
-- Factures brouillons, puis émission et règles de numérotation/fiscalité uniquement après validations séparées.
-- Bordereau de prix unitaires et bibliothèque de prix réutilisable.
-- Dépenses détaillées multi-lignes, justificatifs, catégories et processus de validation.
-- Enregistrement d'un ou plusieurs règlements par facture et calcul du solde restant.
-- Caisses et comptes de trésorerie manuels ; encaissements, décaissements et transferts internes.
-- Budgets par période/catégorie et comparaison prévu, engagé et payé.
-- Tableau de bord initial distinguant chiffre d'affaires facturé, encaissements, dépenses payées, créances, dettes et trésorerie.
-- Exports PDF et CSV/XLSX soumis aux autorisations et à la journalisation.
-- Documents privés liés à l'entreprise et à leur objet métier.
-
-**Critères de sortie de la Phase 2 :** parcours vente-paiement et dépense-budget testés de bout en bout ; montants exacts ; absence de double comptage des transferts ; statuts cohérents ; historique, imports et exports contrôlés ; éditeur tabulaire et BPU conformes à l'avenant v0.3. Les fonctionnalités fiscales réelles restent désactivées jusqu'à validation réglementaire compétente.
-
-## 5. Phase 3 — Personnel et paie de base (MVP P0)
-
-La paie de base est explicitement incluse dans le MVP du cahier des charges. Son développement intervient après le socle commercial et financier, mais elle ne doit pas être reclassée en P2.
-
-- Dossiers employés et données professionnelles minimales.
-- Contrats et éléments fixes/variables de rémunération.
-- Périodes de paie, avances, absences, congés, primes et retenues selon les règles validées.
-- Paramètres de paie versionnés par pays, régime et date d’effet.
-- Calcul en brouillon, contrôles, validation distincte et verrouillage de période.
-- Bulletins et récapitulatifs après validation des règles locales.
-- Permissions RH strictes et journalisation des consultations/exports sensibles.
-
-**Critères de sortie :** jeux de test chiffrés validés par un professionnel compétent au Burkina Faso ; historique des paramètres conservé ; aucun calcul réel présenté comme conforme avant validation. En l’absence de validation, la fonction reste en simulation ou indisponible pour la paie réelle.
-
-## 6. Phase 4 — Stabilisation et validation du MVP
-
-- Exécuter les tests unitaires, d’intégration, de bout en bout, de permissions et d’isolation.
-- Tester les parcours clés sur ordinateur et smartphone.
-- Vérifier les exports, les fichiers privés et les journaux d’audit.
-- Exécuter et documenter une restauration depuis une sauvegarde en environnement isolé.
-- Traiter les vulnérabilités et anomalies bloquantes.
-- Préparer le manuel utilisateur, le guide administrateur et les procédures d’incident.
-- Produire un procès-verbal de validation du MVP et une liste explicite des risques résiduels.
-
-**Critère de sortie :** critères ACC-01 à ACC-09 du cahier des charges vérifiés, aucune anomalie bloquante non acceptée et résultats de tests conservés.
-
-## 7. Phase 5 — Évolutions P1
-
-- Stocks : catalogue, dépôts, entrées, sorties, retours, transferts et inventaires.
-- Achats avancés et suivi des livraisons.
-- Projets, activités, tâches, temps de travail, budgets et coûts réels.
-- Équipements, affectations et maintenance.
-- Alertes d’échéance, rapports avancés, modèles de documents et import contrôlé par fichier.
-
-Ces modules sont développés après le MVP, selon les besoins confirmés et avec leurs exigences d’accès, d’audit et de tests.
-
-## 8. Phase 6 — Évolutions P2 et préparation commerciale
-
-- Comptabilité complète selon le régime et le référentiel applicables, après validation professionnelle.
-- Intégrations bancaires et Mobile Money, uniquement après validation des API, contrats, exigences KYC et coûts.
-- Adaptateurs réglementaires pour de nouveaux pays et conversions multi-devises avancées, après validation des règles et des marchés. L'internationalisation FR/EN du noyau est transversale et n'est pas reportée à cette phase.
-- Application mobile native, mode hors ligne et API partenaires.
-- Abonnements, limites configurables par formule, facturation du service et mécanismes anti-abus. Aucun plafond fixe arbitraire de création d’entreprise n’est appliqué au MVP ; les quotas éventuels seront définis avec les offres et appliqués selon une politique versionnée.
-- Observabilité, support, tests de charge, pilote et procédures d’exploitation.
-
-Aucune intégration ne doit être présentée comme disponible avant vérification de son fonctionnement réel et des conditions du prestataire.
-
-## 9. Priorités officielles du MVP
-
-| Priorité | Capacités selon le cahier des charges |
+| Domaine | Résultat attendu |
 |---|---|
-| **P0 — indispensable** | Création d’entreprise, authentification, rôles, clients/fournisseurs, devis et factures, éditeur tabulaire type Excel pour devis/factures/dépenses, BPU réutilisable, dépenses détaillées, règlements, caisses/comptes manuels, budgets, tableau de bord de base, imports/exports et journal d’audit |
-| **P0 — paie de base** | Dossiers employés, éléments de rémunération, périodes, avances/retenues, simulation et bulletin après validation des règles locales |
-| **P1 — évolution proche** | Stocks, achats avancés, projets, alertes d’échéance, rapports avancés, modèles de documents et import contrôlé |
-| **P2 — évolution future** | Comptabilité complète, intégrations bancaires/Mobile Money, adaptateurs réglementaires multi-pays et conversions multi-devises avancées, application mobile native, mode hors ligne et API partenaires |
+| Comptes et entreprises | Inscription, connexion, plusieurs entreprises par compte, membres et invitations |
+| Accès et sécurité | Rôles et permissions côté serveur et base ; isolation stricte des données de chaque entreprise |
+| Clients et fournisseurs | Fiches simples, recherche, consultation et archivage |
+| Devis | Création, suivi des états, transmission, réponse et historique |
+| Factures | Brouillons et factures définitives seulement après validation fiscale et technique du régime applicable |
+| Règlements | Paiements complets et partiels ; montant encaissé, solde et état de règlement |
+| Dépenses | Saisie des dépenses courantes, catégorisation et suivi |
+| Indicateurs financiers | Distinction entre montants facturés, encaissés, dépenses, créances et montants restant à recevoir |
+| Essai | Essai gratuit de 14 jours avec dates et états appliqués côté serveur |
+| Abonnement | Offre et paiement via un moyen disponible ; vérification manuelle initiale et activation tracée |
+| Exploitation | Sauvegardes restaurables, journalisation, surveillance, gestion des erreurs et support documenté |
 
-Les priorités métier P0/P1/P2 reprennent le cahier des charges v0.1, complété par les avenants v0.2 et v0.3. L'avenant v0.3 précise que l'éditeur tabulaire des devis/factures/dépenses et le BPU sont des conditions P0 obligatoires avant la mise en service. Le chantier i18n FR/EN reste transversal.
+La V1 doit privilégier la fiabilité et la lisibilité des parcours plutôt que la multiplication des modules. Une fonction ne peut être déclarée prête que lorsque ses critères d'acceptation, ses tests, ses permissions et son statut d'environnement sont vérifiés.
 
-## 10. Règles de livraison et de gouvernance
+### 2.2 Catégorie B — Après lancement
 
-- Une exigence fonctionnelle doit être reliée à une issue, un test et un critère d’acceptation.
-- Une fonctionnalité n’est terminée que si le code est relu, les tests requis passent, les permissions sont vérifiées et la documentation est à jour.
-- Les branches de fonctionnalité/correction sont fusionnées par Pull Request après CI et revue.
-- Les migrations sont versionnées, relisibles et testées sur une base neuve et un environnement non productif.
-- Aucune donnée réelle de paie ou de client n’est utilisée dans les tests ou démonstrations.
-- Les règles fiscales, sociales et comptables sont versionnées, sourcées et validées avant activation.
-- Les décisions ouvertes, anomalies et risques résiduels sont maintenus dans le registre du projet.
+Les lots suivants seront planifiés à partir des retours des clients et de la capacité financière :
 
-**Référence de priorité :** cahier des charges v0.1 (sections 03, 13 et 14), avenant n°1 v0.2 et avenant n°2 v0.3. En cas de divergence, le document consolidé prévaut dans son champ d'application.
+- trésorerie avancée, comptes multiples, transferts et suivi détaillé ;
+- budgets, engagements, rentabilité et analyses plus poussées ;
+- stocks, dépôts, inventaires et mouvements ;
+- achats et suivi avancé des fournisseurs ;
+- CRM et suivi commercial approfondi ;
+- projets, tâches, temps, coûts et avancement ;
+- workflows et approbations avancées ;
+- rapports personnalisés et automatisations ;
+- automatisation des paiements récurrents et des abonnements ;
+- intégrations bancaires ou Mobile Money, après validation des prestataires et des obligations associées.
+
+### 2.3 Catégorie C — Long terme
+
+- ressources humaines et paie complète ;
+- comptabilité complète et rapprochement bancaire ;
+- API publique et intégrations avancées ;
+- gestion multi-sites avancée ;
+- intelligence artificielle, BI et analyses avancées ;
+- application mobile native et fonctionnement hors ligne ;
+- automatisations et workflows complexes.
+
+Ces sujets ne doivent pas retarder la V1, mais restent dans la vision produit.
+
+### 2.4 Chantier transversal — internationalisation
+
+La parité français/anglais reste obligatoire pour tout parcours livré. La langue, le pays légal, la devise, le fuseau horaire et le régime fiscal doivent rester des paramètres indépendants. Les adaptateurs réglementaires pays par pays seront planifiés selon les marchés réellement ciblés.
+
+---
+
+## 3. Éditeur de documents et BPU — périmètre intermédiaire retenu
+
+Le périmètre de réalisation prioritaire est limité à :
+
+- un BPU simple par entreprise, avec désignation, unité et prix ;
+- la recherche et la sélection d'éléments du BPU dans les documents ;
+- le collage de plusieurs lignes depuis un tableur ou un texte structuré ;
+- un aperçu avec validation des lignes et des erreurs avant enregistrement ;
+- le recalcul et la validation autoritaires côté serveur ;
+- la conservation des valeurs historiques des documents déjà créés.
+
+Sont reportés après le lancement :
+
+- import de fichiers CSV/XLSX ;
+- fonctions avancées de tableur et de manipulation multi-cellules ;
+- workflows d'import complexes et automatisations associées.
+
+Les critères d'acceptation du lot devront couvrir au minimum : exactitude des montants, unités et quantités, remises autorisées, erreurs de collage, doublons, limites de volume, permissions, isolation interentreprises, historique, affichage mobile et parité FR/EN.
+
+**Condition documentaire préalable :** formaliser la dérogation à l'avenant n°2 v0.3. Jusqu'à son approbation, les critères contractuels plus ambitieux restent identifiés comme une divergence ouverte.
+
+---
+
+## 4. État de référence au 2 décembre 2026
+
+Les informations de cette section séparent le code présent, les scénarios testés et la disponibilité réelle.
+
+### 4.1 Parcours métier
+
+| Domaine | État connu | Travail restant pour la V1 |
+|---|---|---|
+| Authentification et multi-entreprises | Socle applicatif présent dans le dépôt | Réconcilier le code et le schéma Production ; retester la création d'entreprise |
+| Membres, rôles et invitations | Fonctions présentes dans le dépôt | Continuer les tests de permissions, révocation et isolation sur chaque parcours |
+| Clients/fournisseurs | Premier module présent, avec archivage | Vérifier les parcours complets et les besoins V1 |
+| Devis | Flux de brouillon, transmission, réponse et annulation motivée présent dans le code | Valider la disponibilité réelle et la conversion contrôlée en facture |
+| Factures | Lot brouillons présent dans le code | Compléter émission définitive, snapshots, numérotation et validation fiscale avant activation |
+| Règlements | Pas considéré comme livré dans l'état de référence | Construire paiements partiels/complets, rapprochement au solde et audit |
+| Dépenses | Capacités encore limitées aux brouillons | Construire et valider la saisie de dépenses V1 |
+| Tableau de bord financier | À compléter | Rapprocher les indicateurs des opérations effectivement enregistrées |
+| Essai et abonnements | Cible commerciale, non réputée opérationnelle sur la seule base du cadrage | Réaliser le parcours, les contrôles serveur et les essais de bout en bout |
+| BPU simple et collage de lignes | Périmètre retenu, pas une fonction réputée livrée | Construire et tester le lot intermédiaire |
+| Modules B et C | Reportés | Reprioriser selon les besoins et revenus |
+
+### 4.2 Factures brouillons et annulation des devis
+
+Le dépôt contient un premier lot Factures brouillons : liste, création autonome ou depuis un devis accepté, consultation, modification des brouillons autonomes et abandon.
+
+Les contrôles consignés le 19 novembre 2026 sur DEV ont confirmé :
+- l'application de 20261116142111_invoice_quantity_finite_check ;
+- l'application de 20261116203000_devis_annulation_accepte ;
+- le test du brouillon de facture abandonné puis du devis accepté annulé avec motif ;
+- la présence des événements d'audit correspondants dans le scénario testé.
+
+Ces résultats ne démontrent ni l'émission fiscale, ni le fonctionnement complet des règlements, ni la disponibilité du module en Production. Le module doit rester fermé jusqu'à validation de ses dépendances et autorisation distincte.
+
+### 4.3 Règle de statut
+
+Chaque lot doit suivre séparément les états suivants :
+
+1. spécifié ;
+2. développé sur une branche ;
+3. relu ;
+4. testé localement ;
+5. testé sur environnement non productif ;
+6. déployé ;
+7. activé ;
+8. validé sur un parcours réel autorisé.
+
+Un état ne doit jamais être déduit automatiquement du précédent. « Présent dans le dépôt » ne signifie pas « disponible en Production ».
+
+---
+
+## 5. Blocage technique — divergence entre le dépôt et Supabase Production
+
+Un audit en lecture seule du 2 décembre 2026 a relevé un écart significatif entre les fichiers de migration du dépôt et les historiques des bases hébergées. Aucun SQL de correction, migration, réparation d'historique ou changement de configuration n'a été exécuté dans le cadre de cet audit.
+
+### 5.1 Historique des migrations observé
+
+À la date de l'audit :
+
+- dépôt sur la branche principale : 29 fichiers de migration ;
+- historique Supabase Production : 22 migrations ;
+- historique DEV : 30 migrations.
+
+Sept migrations présentes dans le dépôt n'étaient pas enregistrées comme appliquées en Production :
+
+- 20261127110954_company_activity_codes
+- 20261127170718_projects_core
+- 20261130124310_projects_weighted_progress
+- 20261130163316_projects_btp_contract_lifecycle
+- 20261201114058_account_trial_access_control
+- 20261201160921_harden_internal_table_service_role_access
+- 20261201173038_fix_project_tasks_select_policy
+
+DEV contenait en outre une migration absente du dépôt :
+
+- 20261201195455_revoke_service_role_company_access_status
+
+Trois migrations DEV utilisaient des horodatages différents de ceux du dépôt, bien que les noms correspondent et que certaines comparaisons SQL réalisées aient montré une équivalence. La comparaison du SQL des trois migrations Projets n'était pas terminée au moment de l'état des lieux. Un ancien runbook cite également une migration 20261125095431_factures_devise_stable qui n'a été retrouvée ni dans le dépôt, ni dans les historiques DEV et Production consultés.
+
+### 5.2 Objets applicatifs manquants en Production
+
+L'audit du schéma Production a également constaté l'absence de :
+
+- fonction public.create_company_with_activities ;
+- colonne companies.activity_codes ;
+- tables app.account_access et app.company_billing_accounts.
+
+Le code applicatif de l'onboarding appelle la fonction create_company_with_activities et le tableau de bord lit companies.activity_codes. Le parcours de création d'entreprise et les vues dépendantes ne peuvent donc pas être considérés comme compatibles avec le schéma Production observé.
+
+### 5.3 Plan de traitement — sans exécution implicite
+
+Avant toute correction, il faut :
+
+1. refaire l'inventaire des migrations sur le dépôt, DEV et Production ;
+2. comparer le contenu SQL complet des migrations, y compris les trois migrations Projets non comparées ;
+3. comprendre la migration supplémentaire présente en DEV et examiner ses privilèges effectifs, y compris les droits hérités de PUBLIC ;
+4. vérifier l'existence, la définition, les privilèges, les dépendances et les politiques des objets concernés ;
+5. confirmer la bonne séparation des environnements et la sauvegarde restaurable ;
+6. établir un plan de correction et de retour arrière, puis le tester hors Production ;
+7. demander une autorisation explicite et spécifique avant toute opération sur Production.
+
+Une commande de réparation de l'historique des migrations ne remplace pas l'exécution du SQL et ne constitue pas un rollback. Aucun db push, migration repair, reset ou SQL direct ne doit être lancé en Production sur la seule base d'une différence de numéros.
+
+**État d'autorisation :** l'audit Production est autorisé en lecture seule. Les écritures Supabase, migrations, changements de configuration et déploiements Production nécessitent chacun une autorisation distincte. Cette feuille de route n'accorde aucune permission d'exécution.
+
+---
+
+## 6. Phases de réalisation révisées
+
+### Phase 0 — Cadrage commercial et contractuel
+
+- Adopter la stratégie V1 généraliste A/B/C comme référence de planification.
+- Formaliser la dérogation à l'avenant n°2 v0.3 pour le BPU et l'éditeur intermédiaire.
+- Formaliser la reclassification de la paie en catégorie C.
+- Définir les profils de clients, les offres, les prix, les limites et le support de lancement.
+- Confirmer le parcours d'essai gratuit de 14 jours et le processus initial de vérification manuelle des paiements.
+- Identifier les obligations fiscales par régime applicable au Burkina Faso et obtenir les validations professionnelles nécessaires.
+- Transformer les exigences en backlog avec responsable, dépendances et critères d'acceptation.
+
+**Livrables :** décisions approuvées, périmètre contractuel réconcilié, offres de lancement, backlog V1 et matrice des risques.
+
+### Phase 1 — Fiabilisation du socle et compatibilité des environnements
+
+La clôture technique de Phase 1 du 9 novembre 2026 reste un jalon historique. Les constats du 2 décembre imposent toutefois un chantier de fiabilisation avant de considérer le socle comme prêt pour la nouvelle V1.
+
+- Réconcilier le schéma du dépôt et les bases hébergées, sans opération de Production non autorisée.
+- Corriger et retester le parcours de création d'entreprise dans un environnement isolé.
+- Vérifier la cohérence des appels RPC, colonnes, tables, politiques RLS et privilèges.
+- Examiner les fonctions SECURITY DEFINER, leur search_path, leurs références qualifiées, les droits EXECUTE et les contrôles d'autorisation internes.
+- Vérifier la gestion des sessions, invitations, membres et révocations.
+- Tester l'isolation interentreprises par rôle et par action.
+- Confirmer que les environnements Preview et DEV utilisent des ressources et secrets distincts de Production.
+- Formaliser les sauvegardes, la restauration, les objectifs RPO/RTO et les procédures d'incident.
+
+**Critères de sortie :** création d'entreprise vérifiée hors Production ; schéma et migrations documentés ; privilèges effectifs et RLS testés ; restauration vérifiée ; aucun accès croisé ; environnement Preview isolé ; preuves conservées.
+
+### Phase 2 — Construction du noyau commercial V1 (catégorie A)
+
+#### 2.1 Clients, fournisseurs et ventes
+
+- Stabiliser les fiches clients et fournisseurs.
+- Finaliser le parcours devis : lignes, statuts, transmission, réponse, annulation motivée et historique.
+- Préserver la distinction entre numéro interne de devis et numéro légal de facture.
+- Tester les permissions et l'isolation de toutes les actions.
+
+#### 2.2 Facturation et règles fiscales
+
+- Définir les profils et régimes fiscaux réellement pris en charge.
+- Vérifier les mentions, la numérotation, les taxes, les arrondis, les snapshots et les obligations d'archivage.
+- Construire le flux de facture définitive uniquement pour les régimes validés.
+- Garder les brouillons et les fonctions non validées clairement distincts des documents émis.
+- Ne revendiquer aucune certification SECeF/FEC sans intégration et validation appropriées.
+
+#### 2.3 Règlements et créances
+
+- Enregistrer les paiements complets et partiels.
+- Calculer les soldes dus et les états de règlement côté serveur.
+- Journaliser les corrections et les annulations.
+- Tester les paiements multiples, les montants limites et les cas d'erreur.
+
+#### 2.4 Dépenses
+
+- Permettre la saisie des dépenses courantes.
+- Définir les catégories et les statuts.
+- Conserver les justificatifs avec accès privé et contrôles appropriés.
+- Garantir que les dépenses ne sont comptabilisées qu'une fois dans les indicateurs.
+
+#### 2.5 Tableau de bord financier
+
+Afficher distinctement, selon des définitions documentées :
+- total des factures émises ;
+- total des paiements reçus ;
+- créances et soldes à recevoir ;
+- dépenses enregistrées et dépenses payées ;
+- solde ou situation de trésorerie si les données nécessaires existent.
+
+Les transferts internes ne doivent pas être traités comme des recettes ou dépenses. Les montants de devis et de brouillons ne doivent pas être confondus avec le chiffre d'affaires facturé.
+
+#### 2.6 BPU simple et collage de lignes
+
+- Construire le BPU simple par entreprise.
+- Ajouter la sélection des éléments BPU dans les documents.
+- Permettre le collage de plusieurs lignes avec aperçu et validation.
+- Vérifier les calculs et les limites côté serveur.
+- Reporter l'import CSV/XLSX et les fonctions avancées après lancement.
+- Obtenir la dérogation écrite à l'avenant v0.3 avant de considérer le périmètre contractuel comme satisfait.
+
+**Critère de sortie Phase 2 :** parcours client-devis-facture-paiement et dépense-tableau de bord testés de bout en bout sur un environnement non productif ; montants rapprochés de cas de référence ; permissions et isolation vérifiées ; critères fiscaux validés pour les régimes activés ; BPU et collage conformes au périmètre écrit approuvé.
+
+### Phase 3 — Préparation du lancement commercial
+
+- Finaliser le parcours d'inscription et d'onboarding généraliste.
+- Mettre en œuvre l'essai de 14 jours avec dates et transitions appliquées côté serveur.
+- Présenter clairement les formules, prix, limites et conditions.
+- Mettre en place un paiement initial vérifiable et une activation manuelle tracée.
+- Documenter renouvellement, expiration, suspension, réactivation et assistance.
+- Préparer les guides, FAQ, messages d'erreur et procédures de support.
+- Vérifier les performances, la disponibilité, les journaux, les alertes et le plan d'incident.
+- Réaliser un pilote contrôlé avant ouverture commerciale plus large.
+
+**Critères de sortie :** essais complets de l'inscription à l'activation ; aucune activation sur paiement non vérifié ; événements d'abonnement traçables ; assistance prête ; sauvegardes et restauration éprouvées ; anomalies bloquantes corrigées ou explicitement acceptées.
+
+### Phase 4 — Stabilisation post-lancement
+
+- Corriger les problèmes observés chez les premiers clients.
+- Améliorer l'onboarding et les parcours les plus utilisés.
+- Mesurer l'adoption, l'activation, la rétention et les demandes de support.
+- Prioriser les fonctionnalités B selon la fréquence des demandes, l'impact métier et le coût.
+- Maintenir une cadence de correctifs et de mises à jour de sécurité.
+
+### Phase 5 — Extensions catégorie B
+
+Lots à planifier au cas par cas : trésorerie avancée, budgets approfondis, stocks, achats, CRM, projets, approbations, rapports, automatisations et intégrations de paiement. Chaque lot doit avoir une justification client, un coût estimé, des critères d'acceptation et un financement réaliste.
+
+### Phase 6 — Vision catégorie C
+
+Paie/RH complète, comptabilité complète, rapprochement bancaire, API publique, multi-sites avancé, IA/BI, application native et mode hors ligne. Leur démarrage dépend d'une décision produit et financière distincte et, lorsque nécessaire, d'une validation réglementaire.
+
+---
+
+## 7. Conditions de lancement — checklist de sortie
+
+Le lancement commercial ne doit pas être déclaré sur la seule base d'un build réussi ou d'un déploiement READY.
+
+### Produit et données
+
+- [ ] Création d'entreprise et gestion des membres testées sur un schéma compatible.
+- [ ] Clients, fournisseurs et devis utilisables sur les parcours V1.
+- [ ] Factures définitives désactivées tant que le régime fiscal correspondant n'est pas validé.
+- [ ] Règlements complets et partiels testés.
+- [ ] Dépenses courantes testées.
+- [ ] Tableau de bord rapproché des opérations sources.
+- [ ] BPU simple et collage de lignes validés selon la dérogation écrite approuvée.
+
+### Sécurité et exploitation
+
+- [ ] Isolation interentreprises validée par tests.
+- [ ] Rôles et permissions testés sur les actions serveur et les données.
+- [ ] Politiques RLS, privilèges et fonctions sensibles examinés.
+- [ ] Secrets et ressources Preview séparés de Production.
+- [ ] Sauvegarde restaurée avec succès dans un environnement isolé.
+- [ ] Journaux, alertes, support et procédure d'incident disponibles.
+- [ ] Vulnérabilités bloquantes traitées ou explicitement arbitrées.
+
+### Commercial
+
+- [ ] Essai de 14 jours testé de bout en bout.
+- [ ] Prix, offres, conditions et limites publiés et compris.
+- [ ] Paiement vérifié avant activation.
+- [ ] Activation, expiration, suspension et réactivation tracées.
+- [ ] Guides et assistance prêts.
+
+### Gouvernance et conformité
+
+- [ ] Dérogations et avenants requis formellement approuvés.
+- [ ] Régimes fiscaux réellement pris en charge identifiés.
+- [ ] Aucune certification ou obligation présentée comme satisfaite sans preuve.
+- [ ] Risques résiduels consignés et acceptés par le décideur compétent.
+- [ ] Autorisation spécifique obtenue pour la mise en production.
+
+---
+
+## 8. Règles de livraison et de gouvernance
+
+- Toute exigence doit être reliée à un ticket, une décision et un critère d'acceptation.
+- Une fonctionnalité doit être relue, testée, documentée et contrôlée en matière de permissions avant d'être déclarée terminée.
+- Les tests doivent couvrir les cas nominaux, les erreurs, les limites et l'isolation interentreprises.
+- Toute évolution de schéma doit être testée sur une base neuve et sur un environnement non productif représentatif.
+- Les migrations doivent être comparées par contenu SQL et dépendances, pas seulement par horodatage.
+- Les opérations de Production, les migrations, les réparations d'historique, les changements de configuration et les déploiements exigent des autorisations distinctes.
+- Une branche reliée à un déploiement Preview doit utiliser des ressources séparées de Production.
+- Les données réelles de clients ou de paie ne doivent pas être utilisées dans les tests ou démonstrations.
+- Les règles fiscales, sociales et comptables doivent être sourcées, versionnées et validées avant activation.
+- Les statuts « codé », « testé », « déployé », « activé » et « disponible » doivent rester distincts.
+- Les décisions, anomalies et risques résiduels doivent être maintenus dans un registre.
+
+## 9. Documents de référence
+
+- [README — orientation générale et stratégie V1](../README.md)
+- [Cahier des charges initial](CAHIER_DES_CHARGES.pdf)
+- [Avenant n°1 — Internationalisation et architecture multi-pays](CAHIER_DES_CHARGES_AVENANT_INTERNATIONAL_V0.2.md)
+- [Avenant n°2 — Éditeur tabulaire et BPU](CAHIER_DES_CHARGES_AVENANT_COMMERCIAL_V0.3.md)
+- [Architecture](ARCHITECTURE.md)
+- [Spécification fonctionnelle — Devis et factures](SPECIFICATION_FONCTIONNELLE_DEVIS_FACTURES.md)
+- [Conformité fiscale — Facturation au Burkina Faso](CONFORMITE_FISCALE_BURKINA_FACTURATION.md)
+- [Matrice fiscale de référence — Burkina Faso 2026](MATRICE_FISCALE_BURKINA_2026.md)
+- [Procès-verbal de clôture Phase 1 — 9 novembre 2026](PHASE1_CLOTURE_2026-11-09.md)
+- [Norme frontend, sécurité et confidentialité](FRONTEND_SECURITY_STANDARD.md)
+- [Sécurité et confidentialité](../SECURITY.md)
+
+Les documents contractuels et historiques restent conservés. Toute divergence avec la stratégie du 2 décembre doit être résolue par une décision écrite approuvée, et non par une modification implicite de leur interprétation.
