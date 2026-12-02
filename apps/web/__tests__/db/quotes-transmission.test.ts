@@ -82,7 +82,27 @@ describe("Devis — transmission et numérotation", () => {
     expect(a.rows[0].n).toBe(`D-${year}-0001`);
     expect(b.rows[0].n).toBe(`D-${year}-0002`);
   });
+it("l'administrateur peut transmettre un devis", async () => {
+  const id = await draft("frank", t.companyA, customerA);
 
+  const result = await send("frank", t.companyA, id);
+
+  expect(result.rows[0].n).toMatch(
+    new RegExp(`^D-${year}-\\d{4}$`),
+  );
+
+  const quote = await q<{ status: string; sent_by: string }>(
+    `select status, sent_by::text as sent_by
+     from public.quotes
+     where id = $1`,
+    [id],
+  );
+
+  expect(quote.rows[0]).toEqual({
+    status: "sent",
+    sent_by: ids.frank,
+  });
+});
   it("chaque entreprise a sa propre séquence", async () => {
     const n = await send("bob", t.companyB, await draft("bob", t.companyB, customerB));
     expect(n.rows[0].n).toBe(`D-${year}-0001`);

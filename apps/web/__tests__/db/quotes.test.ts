@@ -84,6 +84,7 @@ beforeAll(async () => {
       [t.companyA, "Client devis A"],
     ),
   );
+
   customerId = customer.rows[0].id;
 
   await asUser(t.db, "alice", () =>
@@ -173,7 +174,7 @@ describe("Devis brouillons — calculs et intégrité", () => {
     ).rejects.toThrow(/valeur invalide/i);
   });
 
-  it("met à jour un brouillon et remplace ses lignes dans une seule transaction", async () => {
+  it("un commercial peut modifier un brouillon et remplacer ses lignes dans une seule transaction", async () => {
     const changed = await saveDraft(
       "erin",
       t.companyA,
@@ -198,10 +199,13 @@ describe("Devis brouillons — calculs et intégrité", () => {
         [quoteId],
       ),
     );
+
     const lines = await asUser(t.db, "alice", () =>
       q<{ description: string; position: number }>(
-        `select description, position from public.quote_lines
-         where quote_id = $1 order by position`,
+        `select description, position
+         from public.quote_lines
+         where quote_id = $1
+         order by position`,
         [quoteId],
       ),
     );
@@ -210,6 +214,7 @@ describe("Devis brouillons — calculs et intégrité", () => {
       total_amount: "600.0000",
       subtotal_amount: "600.0000",
     });
+
     expect(lines.rows).toEqual([
       { description: "Nouvelle prestation", position: 1 },
     ]);
@@ -218,8 +223,11 @@ describe("Devis brouillons — calculs et intégrité", () => {
   it("journalise la création et les mises à jour sans stocker les descriptions", async () => {
     const events = await asUser(t.db, "alice", () =>
       q<{ action: string; metadata: Record<string, unknown> }>(
-        `select action, metadata from public.audit_events
-         where company_id = $1 and entity_type = 'quotes' and entity_id = $2
+        `select action, metadata
+         from public.audit_events
+         where company_id = $1
+           and entity_type = 'quotes'
+           and entity_id = $2
          order by created_at`,
         [t.companyA, quoteId],
       ),
@@ -228,10 +236,13 @@ describe("Devis brouillons — calculs et intégrité", () => {
     expect(events.rows.map((row) => row.action)).toContain(
       "quotes.draft_created",
     );
+
     expect(events.rows.map((row) => row.action)).toContain(
       "quotes.draft_updated",
     );
+
     expect(JSON.stringify(events.rows)).not.toContain("Nouvelle prestation");
+
     expect(events.rows.at(-1)?.metadata).toMatchObject({
       line_count: 1,
       total_amount: 600,
@@ -240,9 +251,53 @@ describe("Devis brouillons — calculs et intégrité", () => {
 });
 
 describe("Devis brouillons — permissions et isolation", () => {
-  it("le commercial peut créer et modifier un devis dans son entreprise", async () => {
+  it("le commercial peut créer un devis dans son entreprise", async () => {
     const result = await saveDraft("erin", t.companyA, customerId);
+
     expect(result.rows[0].id).toBeTruthy();
+  });
+
+  it("l'administrateur peut créer et modifier un brouillon dans son entreprise", async () => {
+    const created = await saveDraft("frank", t.companyA, customerId);
+    const createdId = created.rows[0].id;
+
+    expect(createdId).toBeTruthy();
+
+    const updated = await saveDraft(
+      "frank",
+      t.companyA,
+      customerId,
+      [
+        {
+          description: "Prestation modifiée par l'administrateur",
+          quantity: "3",
+          unit_label: "jour",
+          unit_price: "1200",
+          discount_type: "none",
+          discount_value: "0",
+        },
+      ],
+      createdId,
+    );
+
+    expect(updated.rows[0].id).toBe(createdId);
+
+    const savedLines = await asUser(t.db, "frank", () =>
+      q<{ description: string; position: number }>(
+        `select description, position
+         from public.quote_lines
+         where quote_id = $1 and company_id = $2
+         order by position`,
+        [createdId, t.companyA],
+      ),
+    );
+
+    expect(savedLines.rows).toEqual([
+      {
+        description: "Prestation modifiée par l'administrateur",
+        position: 1,
+      },
+    ]);
   });
 
   it("la finance peut lire les devis mais ne peut pas en créer ou modifier", async () => {
@@ -252,6 +307,7 @@ describe("Devis brouillons — permissions et isolation", () => {
         [quoteId],
       ),
     );
+
     expect(visible.rows).toHaveLength(1);
 
     await expect(
@@ -260,16 +316,29 @@ describe("Devis brouillons — permissions et isolation", () => {
 
     await expect(
       asUser(t.db, "carol", () =>
-        q(`select public.save_quote_draft(
-          $1, $2, $3::jsonb, current_date, current_date + 30, $4, null, null, null
-        )`, [t.companyA, customerId, JSON.stringify(draftLines), quoteId]),
+        q(
+          `select public.save_quote_draft(
+            $1, $2, $3::jsonb, current_date, current_date + 30,
+            $4, null, null, null
+          )`,
+          [
+            t.companyA,
+            customerId,
+            JSON.stringify(draftLines),
+            quoteId,
+          ],
+        ),
       ),
     ).rejects.toThrow(DENIED);
   });
 
   it("le rôle commercial ne peut ni créer ni modifier une facture", async () => {
     const permissions = await asUser(t.db, "erin", () =>
-      q<{ can_create: boolean; can_update: boolean; can_validate: boolean }>(
+      q<{
+        can_create: boolean;
+        can_update: boolean;
+        can_validate: boolean;
+      }>(
         `select
           app.has_permission($1, 'invoices', 'create') as can_create,
           app.has_permission($1, 'invoices', 'update') as can_update,
@@ -298,9 +367,112 @@ describe("Devis brouillons — permissions et isolation", () => {
 
   it("un employé ne voit aucun devis", async () => {
     const result = await asUser(t.db, "dave", () =>
-      q(`select id from public.quotes where company_id = $1`, [t.companyA]),
+      q(
+        `select id from public.quotes where company_id = $1`,
+        [t.companyA],
+      ),
     );
+
     expect(result.rows).toHaveLength(0);
+  });
+
+  it("un auditeur peut lire et exporter les devis, mais ne peut effectuer aucune opération d'écriture", async () => {
+    await asUser(t.db, "alice", () =>
+      q(
+        `update public.company_memberships
+         set role_code = 'auditor'
+         where user_id = $1 and company_id = $2`,
+        [ids.erin, t.companyA],
+      ),
+    );
+
+    try {
+      const visible = await asUser(t.db, "erin", () =>
+        q<{ id: string }>(
+          `select id
+           from public.quotes
+           where id = $1`,
+          [quoteId],
+        ),
+      );
+
+      expect(visible.rows).toHaveLength(1);
+
+      const permissions = await asUser(t.db, "erin", () =>
+        q<{
+          can_read: boolean;
+          can_create: boolean;
+          can_update: boolean;
+          can_validate: boolean;
+          can_cancel: boolean;
+          can_export: boolean;
+        }>(
+          `select
+            app.has_permission($1, 'quotes', 'read') as can_read,
+            app.has_permission($1, 'quotes', 'create') as can_create,
+            app.has_permission($1, 'quotes', 'update') as can_update,
+            app.has_permission($1, 'quotes', 'validate') as can_validate,
+            app.has_permission($1, 'quotes', 'cancel') as can_cancel,
+            app.has_permission($1, 'quotes', 'export') as can_export`,
+          [t.companyA],
+        ),
+      );
+
+      expect(permissions.rows[0]).toEqual({
+        can_read: true,
+        can_create: false,
+        can_update: false,
+        can_validate: false,
+        can_cancel: false,
+        can_export: true,
+      });
+
+      await expect(
+        saveDraft("erin", t.companyA, customerId),
+      ).rejects.toThrow(DENIED);
+
+      await expect(
+        saveDraft("erin", t.companyA, customerId, draftLines, quoteId),
+      ).rejects.toThrow(DENIED);
+
+      await expect(
+        asUser(t.db, "erin", () =>
+          q(
+            `select public.send_quote($1, $2)`,
+            [t.companyA, quoteId],
+          ),
+        ),
+      ).rejects.toThrow(DENIED);
+
+      await expect(
+        asUser(t.db, "erin", () =>
+          q(
+            `select public.record_quote_response(
+              $1, $2, 'accepted', 'email', 'Preuve de test'
+            )`,
+            [t.companyA, quoteId],
+          ),
+        ),
+      ).rejects.toThrow(DENIED);
+
+      await expect(
+        asUser(t.db, "erin", () =>
+          q(
+            `select public.cancel_quote($1, $2, 'Motif de test')`,
+            [t.companyA, quoteId],
+          ),
+        ),
+      ).rejects.toThrow(DENIED);
+    } finally {
+      await asUser(t.db, "alice", () =>
+        q(
+          `update public.company_memberships
+           set role_code = 'sales_purchasing'
+           where user_id = $1 and company_id = $2`,
+          [ids.erin, t.companyA],
+        ),
+      );
+    }
   });
 
   it("un membre ne peut pas créer un devis pour une autre entreprise", async () => {
@@ -327,8 +499,10 @@ describe("Devis brouillons — permissions et isolation", () => {
     await expect(
       asUser(t.db, "alice", () =>
         q(
-          `insert into public.quotes (company_id, customer_id, valid_until, currency_code)
-           values ($1, $2, current_date + 30, 'XOF')`,
+          `insert into public.quotes (
+            company_id, customer_id, valid_until, currency_code
+          )
+          values ($1, $2, current_date + 30, 'XOF')`,
           [t.companyA, customerId],
         ),
       ),
@@ -336,7 +510,10 @@ describe("Devis brouillons — permissions et isolation", () => {
 
     await expect(
       asUser(t.db, "alice", () =>
-        q(`delete from public.quotes where id = $1`, [quoteId]),
+        q(
+          `delete from public.quotes where id = $1`,
+          [quoteId],
+        ),
       ),
     ).rejects.toThrow(DENIED);
   });

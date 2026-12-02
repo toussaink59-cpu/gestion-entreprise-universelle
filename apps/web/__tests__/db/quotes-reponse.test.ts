@@ -68,7 +68,25 @@ describe("Devis — réponse du client", () => {
       ref: "Message WhatsApp du 5 nov.",
     });
   });
+it("l'administrateur peut enregistrer une acceptation du client", async () => {
+  const id = await sentQuote();
 
+  await respond(
+    "frank",
+    t.companyA,
+    id,
+    "accepted",
+    "email",
+    "Acceptation enregistrée par l'administrateur",
+  );
+
+  expect(await state(id)).toMatchObject({
+    status: "accepted",
+    by: ids.frank,
+    method: "email",
+    ref: "Acceptation enregistrée par l'administrateur",
+  });
+});
   it("une acceptation exige une référence de preuve et une méthode valide", async () => {
     const id = await sentQuote();
     await expect(respond("erin", t.companyA, id, "accepted", "email", null)).rejects.toThrow(/référence/i);
