@@ -206,7 +206,43 @@ L'audit du schéma Production a également constaté l'absence de :
 
 Le code applicatif de l'onboarding appelle la fonction create_company_with_activities et le tableau de bord lit companies.activity_codes. Le parcours de création d'entreprise et les vues dépendantes ne peuvent donc pas être considérés comme compatibles avec le schéma Production observé.
 
-### 5.3 Plan de traitement — sans exécution implicite
+### 5.3 Écarts de privilèges et contrôles d'accès
+
+Les requêtes SQL en lecture seule du 2 décembre 2026 ont mis en évidence deux écarts supplémentaires.
+
+**A. Tables internes en Production**
+
+Sur Production, les ACL brutes de `public.company_invitation_tokens` et `public.quote_number_counters` accordent directement à `service_role` les privilèges `SELECT`, `INSERT`, `UPDATE` et `DELETE`. Les deux tables ont RLS activée, mais `service_role` contourne normalement la RLS ; l'accès direct doit donc être limité par les privilèges de table.
+
+Sur DEV, les ACL brutes de ces mêmes tables ne donnent aucun de ces privilèges à `service_role`. La migration `20261201160921_harden_internal_table_service_role_access` présente dans le dépôt et appliquée sur DEV révoque ces droits, mais elle n'est pas enregistrée comme appliquée en Production. L'écart Production/DEV est confirmé.
+
+**B. Privilèges trop larges sur les tables Projets en DEV**
+
+Les tables `public.projects`, `public.project_tasks` et `public.project_budgets` ont RLS activée, mais l'ACL effective du rôle `authenticated` comprend également `DELETE`, `TRUNCATE`, `REFERENCES`, `TRIGGER` et `MAINTAIN`, en plus de `SELECT`, `INSERT` et `UPDATE`.
+
+La migration `20261127170718_projects_core.sql` révoque les privilèges de `PUBLIC`, `anon` et `service_role`, puis accorde `SELECT`, `INSERT` et `UPDATE` à `authenticated`. Elle ne révoque toutefois pas d'abord les droits par défaut déjà attribués à `authenticated`. Or l'ACL par défaut du rôle créateur `postgres`, dans le schéma `public`, attribue tous les privilèges de table à `anon`, `authenticated` et `service_role` dans les deux projets hébergés inspectés.
+
+Cette omission explique les droits supplémentaires observés sur les trois tables Projets de DEV. Les tables `project_start_delay_events` et `project_force_majeure_events`, créées par la migration BTP ultérieure, ont en revanche des ACL plus étroites : `authenticated` ne dispose que de `SELECT` et `INSERT`, conformément aux révocations et attributions explicites de cette migration.
+
+**Impact de sécurité :** la RLS contrôle les opérations ordinaires de lecture et de modification ligne par ligne, mais PostgreSQL précise que les opérations globales telles que `TRUNCATE` et `REFERENCES` ne sont pas soumises aux politiques RLS ([documentation PostgreSQL — Row Security Policies](https://www.postgresql.org/docs/17/ddl-rowsecurity.html)). Le privilège `TRUNCATE` effectif sur ces tables est donc un écart important de moindre privilège. Le contrôle n'a exécuté aucune opération de suppression ou de troncature. Il n'établit pas qu'un utilisateur peut envoyer directement une commande SQL arbitraire via l'API REST ; il établit que le rôle PostgreSQL possède ce privilège, qui pourrait devenir exploitable par un chemin d'accès SQL ou une fonction exécutée avec les droits de l'appelant.
+
+**C. Portée des privilèges par défaut**
+
+Dans Production comme dans DEV, les privilèges par défaut du rôle `postgres` pour les nouvelles tables du schéma `public` accordent des droits étendus à `anon`, `authenticated` et `service_role`. Ces droits par défaut ne signifient pas que toutes les tables existantes sont exposées de la même manière : l'inventaire consulté montre que de nombreuses migrations révoquent ensuite les privilèges non nécessaires, et aucune des tables inventoriées n'accorde de lecture directe à `anon`.
+
+Cette configuration constitue néanmoins un risque récurrent pour toute nouvelle migration qui oublierait ses révocations explicites. Une modification globale des privilèges par défaut aurait un rayon d'impact important et ne doit pas être appliquée sans inventaire complet des tables, vues, séquences, fonctions, propriétaires et usages applicatifs.
+
+**D. Vérifications DEV complémentaires**
+
+Les contrôles en lecture seule ont également confirmé :
+- la présence des cinq tables Projets/BTP attendues et des colonnes de progression pondérée et de cycle de vie BTP ;
+- la présence des contraintes et déclencheurs observés pour la progression pondérée, l'affectation des tâches et le cycle de vie BTP ;
+- la politique active `project_tasks_select` correspond à la version corrigée `20261201173038_fix_project_tasks_select_policy.sql` du dépôt ;
+- les fonctions auxiliaires sensibles observées utilisent un `search_path` vide ; les fonctions de déclencheur ne sont pas directement exécutables par les rôles API inspectés, tandis que `app.project_activity_enabled` et `public.get_company_access_status` sont exécutables par `authenticated` seulement.
+
+Les historiques de migrations ne conservent pas le texte SQL complet ; ces contrôles établissent la présence et la définition des objets observés dans DEV, pas une égalité octet pour octet de chaque migration.
+
+### 5.4 Plan de traitement — sans exécution implicite
 
 Avant toute correction, il faut :
 
