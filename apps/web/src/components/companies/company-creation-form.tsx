@@ -30,11 +30,13 @@ export function CompanyCreationForm({
   submitLabel,
   locale = "fr",
   labels,
+  showActivities,
 }: {
   action: CompanyCreationAction;
   submitLabel: string;
   locale?: Locale;
   labels: CompanyCreationLabels;
+  showActivities: boolean;
 }) {
   const activities = [
     { value: "btp", label: labels.btp },
@@ -88,36 +90,38 @@ export function CompanyCreationForm({
         />
       </div>
 
-      <fieldset className="space-y-3">
-        <legend className="text-sm font-semibold text-[var(--pg-text)]">
-          {labels.activitiesTitle}
-        </legend>
+      {showActivities ? (
+        <fieldset className="space-y-3">
+          <legend className="text-sm font-semibold text-[var(--pg-text)]">
+            {labels.activitiesTitle}
+          </legend>
 
-        <p
-          id="company-activities-description"
-          className="text-sm leading-6 text-[var(--pg-text-muted)]"
-        >
-          {labels.activitiesDescription}
-        </p>
+          <p
+            id="company-activities-description"
+            className="text-sm leading-6 text-[var(--pg-text-muted)]"
+          >
+            {labels.activitiesDescription}
+          </p>
 
-        <div className="grid gap-3 sm:grid-cols-3">
-          {activities.map((activity) => (
-            <label
-              key={activity.value}
-              className="flex min-h-14 cursor-pointer items-center gap-3 rounded-md border border-[var(--pg-control-border)] bg-[var(--pg-surface)] px-4 py-3 text-sm font-medium text-[var(--pg-text)] hover:bg-[var(--pg-surface-subtle)]"
-            >
-              <input
-                type="checkbox"
-                name="activity_codes"
-                value={activity.value}
-                aria-describedby="company-activities-description"
-                className={CHECKBOX}
-              />
-              <span>{activity.label}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {activities.map((activity) => (
+              <label
+                key={activity.value}
+                className="flex min-h-14 cursor-pointer items-center gap-3 rounded-md border border-[var(--pg-control-border)] bg-[var(--pg-surface)] px-4 py-3 text-sm font-medium text-[var(--pg-text)] hover:bg-[var(--pg-surface-subtle)]"
+              >
+                <input
+                  type="checkbox"
+                  name="activity_codes"
+                  value={activity.value}
+                  aria-describedby="company-activities-description"
+                  className={CHECKBOX}
+                />
+                <span>{activity.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
 
       <button type="submit" className={BUTTON}>
         {submitLabel}

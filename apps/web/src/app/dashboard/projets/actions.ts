@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { assertProjectsEnabled } from "./guard";
 
 export type ProjectActionError =
   | "invalidContext"
@@ -35,6 +36,7 @@ export async function createProject(
   _previousState: ProjectActionState,
   formData: FormData,
 ): Promise<ProjectActionState> {
+  assertProjectsEnabled();
   const companyId = readString(formData, "company_id");
   const nameRaw = readString(formData, "name");
   const descriptionRaw = readString(formData, "description");

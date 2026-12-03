@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { assertProjectsEnabled } from "./guard";
 
 export type MarketLifecycleError =
   | "invalidContext"
@@ -111,6 +112,7 @@ export async function saveProjectContractDetails(
   _previousState: MarketLifecycleActionState,
   formData: FormData,
 ): Promise<MarketLifecycleActionState> {
+  assertProjectsEnabled();
   const companyId = readString(formData, "company_id");
   const projectId = readString(formData, "project_id");
   const contractIssuedAt = readString(formData, "contract_issued_at");
@@ -183,6 +185,7 @@ export async function recordProjectStartPostponement(
   _previousState: MarketLifecycleActionState,
   formData: FormData,
 ): Promise<MarketLifecycleActionState> {
+  assertProjectsEnabled();
   const companyId = readString(formData, "company_id");
   const projectId = readString(formData, "project_id");
   const newExpectedStartDate = readString(formData, "new_expected_start_date");
@@ -233,6 +236,7 @@ export async function confirmProjectActualStart(
   _previousState: MarketLifecycleActionState,
   formData: FormData,
 ): Promise<MarketLifecycleActionState> {
+  assertProjectsEnabled();
   const companyId = readString(formData, "company_id");
   const projectId = readString(formData, "project_id");
   const actualStartDate = readString(formData, "actual_start_date");
@@ -281,6 +285,7 @@ export async function recordProjectForceMajeure(
   _previousState: MarketLifecycleActionState,
   formData: FormData,
 ): Promise<MarketLifecycleActionState> {
+  assertProjectsEnabled();
   const companyId = readString(formData, "company_id");
   const projectId = readString(formData, "project_id");
   const eventDate = readString(formData, "event_date");

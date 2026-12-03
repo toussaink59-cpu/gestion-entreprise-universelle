@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { assertProjectsEnabled } from "./guard";
 
 export type ProjectBudgetActionError =
   | "invalidFields"
@@ -28,6 +29,7 @@ export async function saveProjectBudget(
   _previousState: ProjectBudgetActionState,
   formData: FormData,
 ): Promise<ProjectBudgetActionState> {
+  assertProjectsEnabled();
   const companyId = readString(formData, "company_id");
   const projectId = readString(formData, "project_id");
   const amountRaw = readString(formData, "budget_amount");

@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { CompanyCreationForm } from "@/components/companies/company-creation-form";
 import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
 import { createCompany } from "@/app/onboarding/actions";
+import { isCompanyActivitiesEnabled } from "@/lib/features";
 import { createClient } from "@/lib/supabase/server";
 import { decideOnboardingAccess } from "@/lib/security/onboarding-access";
 import { postAuthDestination, type Locale } from "@/i18n/locale";
@@ -114,6 +115,7 @@ export async function OnboardingPage({
             action={createCompany}
             submitLabel={t("submit")}
             locale={locale}
+            showActivities={isCompanyActivitiesEnabled()}
             labels={{
               legalName: t("legalName"),
               legalPlaceholder: t("legalPlaceholder"),

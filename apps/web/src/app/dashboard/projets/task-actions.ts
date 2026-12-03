@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { assertProjectsEnabled } from "./guard";
 
 export type ProjectTaskActionError =
   | "invalidFields"
@@ -39,6 +40,7 @@ export async function createProjectTask(
   _previousState: ProjectTaskActionState,
   formData: FormData,
 ): Promise<ProjectTaskActionState> {
+  assertProjectsEnabled();
   const companyId = readString(formData, "company_id");
   const projectId = readString(formData, "project_id");
   const titleRaw = readString(formData, "title");
@@ -156,6 +158,7 @@ export async function updateProjectTaskProgress(
   _previousState: ProjectTaskActionState,
   formData: FormData,
 ): Promise<ProjectTaskActionState> {
+  assertProjectsEnabled();
   const companyId = readString(formData, "company_id");
   const projectId = readString(formData, "project_id");
   const taskId = readString(formData, "task_id");
