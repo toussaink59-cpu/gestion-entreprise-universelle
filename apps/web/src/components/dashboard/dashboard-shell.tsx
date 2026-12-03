@@ -12,6 +12,7 @@ import { createClient as createSupabaseBrowserClient } from "@/lib/supabase/clie
 type DashboardShellProps = {
   children: ReactNode;
   invoicesEnabled: boolean;
+  projectsEnabled: boolean;
 };
 
 const navigation = [
@@ -28,6 +29,7 @@ const navigation = [
 export function DashboardShell({
   children,
   invoicesEnabled,
+  projectsEnabled,
 }: DashboardShellProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -46,7 +48,7 @@ export function DashboardShell({
   } | null>(null);
 
   useEffect(() => {
-    if (!companyId) return;
+    if (!projectsEnabled || !companyId) return;
     let active = true;
 
     void (async () => {
@@ -70,11 +72,12 @@ export function DashboardShell({
     return () => {
       active = false;
     };
-  }, [companyId]);
+  }, [companyId, projectsEnabled]);
 
   const projectNavigationVisible =
-    !companyId ||
-    (projectActivityState?.companyId === companyId && projectActivityState.enabled);
+    projectsEnabled &&
+    (!companyId ||
+    (projectActivityState?.companyId === companyId && projectActivityState.enabled));
 
   const visibleNavigation = navigation.filter((item) => {
     if (item.key === "invoices" && !invoicesEnabled) return false;

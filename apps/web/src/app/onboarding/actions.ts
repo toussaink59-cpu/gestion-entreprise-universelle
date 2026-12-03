@@ -13,6 +13,7 @@ import {
   postAuthDestination,
   type Locale,
 } from "@/i18n/locale";
+import { isCompanyActivitiesEnabled } from "@/lib/features";
 
 const ALLOWED_ACTIVITY_CODES = [
   "btp",
@@ -83,7 +84,11 @@ async function create(formData: FormData, path: ReturnPath) {
     redirect(destination + "?error=invalid-trade-name");
   }
 
-  const activityCodes = readActivityCodes(formData);
+  // Activities need migration 20261127110954_company_activity_codes. While the
+  // flag is off, the form does not ask for them and any submitted value is
+  // ignored, so a choice that is not saved is never presented as saved.
+  const activitiesEnabled = isCompanyActivitiesEnabled();
+  const activityCodes = activitiesEnabled ? readActivityCodes(formData) : [];
 
   if (!activityCodes) {
     redirect(destination + "?error=invalid-activities");
@@ -100,21 +105,26 @@ async function create(formData: FormData, path: ReturnPath) {
     redirect(localePath(locale, "/login"));
   }
 
-  const { error } = await supabase.rpc(
-    "create_company_with_activities",
-    {
-      p_legal_name: legal,
-      p_trade_name: trade || null,
-      p_country_code: "BF",
-      p_currency: "XOF",
-      p_timezone: "Africa/Ouagadougou",
-      p_activity_codes: activityCodes,
-    },
-  );
+  const companyArguments = {
+    p_legal_name: legal,
+    p_trade_name: trade || null,
+    p_country_code: "BF",
+    p_currency: "XOF",
+    p_timezone: "Africa/Ouagadougou",
+  };
+
+  const { error } = activitiesEnabled
+    ? await supabase.rpc("create_company_with_activities", {
+        ...companyArguments,
+        p_activity_codes: activityCodes,
+      })
+    : await supabase.rpc("create_company", companyArguments);
 
   if (error) {
     console.error(
-      "create_company_with_activities failed:",
+      activitiesEnabled
+        ? "create_company_with_activities failed:"
+        : "create_company failed:",
       error.code,
     );
 

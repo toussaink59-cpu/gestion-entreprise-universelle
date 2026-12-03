@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/ui/page-header";
 import { CompanyCreationForm } from "@/components/companies/company-creation-form";
 import { createAdditionalCompany } from "@/app/onboarding/actions";
+import { isCompanyActivitiesEnabled } from "@/lib/features";
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
@@ -81,6 +82,7 @@ export default async function NewCompanyPage({ searchParams }: Props) {
           action={createAdditionalCompany}
           submitLabel={t("submit")}
           locale={locale}
+          showActivities={isCompanyActivitiesEnabled()}
           labels={{
             legalName: t("form.legalName"),
             legalPlaceholder: t("form.legalPlaceholder"),
