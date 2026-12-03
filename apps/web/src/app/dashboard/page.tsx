@@ -7,7 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
-import { isInvoiceModuleEnabled } from "@/lib/features";
+import { dashboardCompanyColumns } from "./company-columns";
+import { isCompanyActivitiesEnabled, isInvoiceModuleEnabled } from "@/lib/features";
 import { canReadBusinessDashboard } from "@/lib/security/dashboard-role-permissions";
 
 export const instant = false;
@@ -88,11 +89,21 @@ async function DashboardContent() {
   const companyIds = [...new Set((memberships ?? []).map((membership) => membership.company_id))];
   if (companyIds.length === 0) redirect("/onboarding");
 
-  const { data: companies, error: companiesError } = await supabase
+  // activity_codes only exists once migration 20261127110954_company_activity_codes
+  // is applied; selecting it earlier makes the whole query fail.
+  const activitiesEnabled = isCompanyActivitiesEnabled();
+  const { data: companyRows, error: companiesError } = await supabase
     .from("companies")
-    .select("id, legal_name, trade_name, default_currency, activity_codes")
+    .select(dashboardCompanyColumns(activitiesEnabled))
     .in("id", companyIds)
     .order("legal_name");
+  const companies = (companyRows as unknown as Array<{
+    id: string;
+    legal_name: string;
+    trade_name: string | null;
+    default_currency: string;
+    activity_codes?: unknown;
+  }> | null);
 
   const overviews =
     !companiesError && companies?.length
