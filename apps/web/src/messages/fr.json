@@ -138,9 +138,23 @@
       "quotes": "Devis",
       "expenses": "Dépenses",
       "members": "Membres",
-      "footer": "Gestion d’entreprise",
+      "footer": "Votre espace de travail",
       "invoices": "Factures",
-      "projects": "Projets"
+      "projects": "Projets",
+      "activeCompany": "Entreprise active",
+      "chooseCompany": "Choisir une entreprise",
+      "closeMenu": "Fermer le menu",
+      "companyLoadError": "Entreprises indisponibles",
+      "groups": {
+        "commercial": "Gestion commerciale",
+        "finance": "Finances",
+        "operations": "Opérations",
+        "team": "Équipe"
+      },
+      "homeLabel": "Accueil PolyGest",
+      "loadingCompanies": "Chargement des entreprises…",
+      "noCompanies": "Aucune entreprise disponible",
+      "openMenu": "Ouvrir le menu"
     },
     "Home": {
       "eyebrow": "PolyGest · Espace de travail",

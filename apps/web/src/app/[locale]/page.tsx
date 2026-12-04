@@ -1,27 +1,22 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
-import { PublicHome } from "@/components/marketing/public-home";
+import { notFound, permanentRedirect } from "next/navigation";
+import { PublicHomePage } from "@/components/marketing/public-home-page";
+import { PublicHomeStructuredData } from "@/components/marketing/public-home-structured-data";
 import { isLocale } from "@/i18n/locale";
-import {
-  absoluteSiteUrl,
-  SITE_NAME,
-  SITE_URL,
-} from "@/lib/seo/site";
+import { getPublicHomeMetadata } from "@/lib/seo/public-home-metadata";
 
-const englishUrl = absoluteSiteUrl("/en");
-
-const title = "Business management software for entrepreneurs and SMEs";
-const description =
-  "PolyGest helps entrepreneurs and SMEs organize multiple businesses, customers, suppliers, commercial quotations and team access.";
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
 export async function generateMetadata({
   params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
+}: PageProps): Promise<Metadata> {
   const { locale } = await params;
 
-  if (!isLocale(locale) || locale !== "en") {
+  if (!isLocale(locale)) notFound();
+
+  if (locale === "fr") {
     return {
       robots: {
         index: false,
@@ -30,50 +25,24 @@ export async function generateMetadata({
     };
   }
 
-  return {
-    title,
-    description,
-    robots: {
-      index: true,
-      follow: true,
-    },
-    alternates: {
-      canonical: englishUrl,
-      languages: {
-        fr: SITE_URL,
-        en: englishUrl,
-        "x-default": SITE_URL,
-      },
-    },
-    openGraph: {
-      type: "website",
-      siteName: SITE_NAME,
-      url: englishUrl,
-      title,
-      description,
-    },
-    twitter: {
-      card: "summary",
-      title,
-      description,
-    },
-  };
+  return getPublicHomeMetadata("en");
 }
 
 export default async function LocalizedHomePage({
   params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+}: PageProps) {
   const { locale } = await params;
 
-  if (!isLocale(locale)) {
-    notFound();
-  }
+  if (!isLocale(locale)) notFound();
 
   if (locale === "fr") {
-    redirect("/");
+    permanentRedirect("/");
   }
 
-  return <PublicHome locale="en" />;
+  return (
+    <>
+      <PublicHomeStructuredData locale="en" />
+      <PublicHomePage locale="en" />
+    </>
+  );
 }

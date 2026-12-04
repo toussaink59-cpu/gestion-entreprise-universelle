@@ -138,9 +138,23 @@
       "quotes": "Quotes",
       "expenses": "Expenses",
       "members": "Members",
-      "footer": "Business management",
+      "footer": "Your workspace",
       "invoices": "Invoices",
-      "projects": "Projects"
+      "projects": "Projects",
+      "activeCompany": "Active company",
+      "chooseCompany": "Choose a company",
+      "closeMenu": "Close menu",
+      "companyLoadError": "Companies unavailable",
+      "groups": {
+        "commercial": "Business",
+        "finance": "Finance",
+        "operations": "Operations",
+        "team": "Team"
+      },
+      "homeLabel": "PolyGest home",
+      "loadingCompanies": "Loading companies…",
+      "noCompanies": "No companies available",
+      "openMenu": "Open menu"
     },
     "Home": {
       "eyebrow": "PolyGest · Workspace",
