@@ -7,7 +7,15 @@ const securityHeaders=[
 {key:"Strict-Transport-Security",value:"max-age=31536000"},
 {key:"Content-Security-Policy",value:"base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"}];
 const nextConfig:NextConfig={cacheComponents:true,partialPrefetching:true,poweredByHeader:false,
-async headers(){return [{source:"/:path*",headers:securityHeaders}];},
+async redirects() {
+  return [
+    {
+      source: "/fr",
+      destination: "/",
+      permanent: true,
+    },
+  ];
+},async headers(){return [{source:"/:path*",headers:securityHeaders}];},
 turbopack:{root:process.cwd(),rules:{"*.css":{loaders:["@tailwindcss/turbopack"],as:"*.css"}}}};
 const withNextIntl=createNextIntlPlugin("./src/i18n/request.ts");
 export default withNextIntl(nextConfig);

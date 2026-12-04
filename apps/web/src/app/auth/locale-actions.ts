@@ -1,3 +1,4 @@
+
 "use server";
 
 import { cookies } from "next/headers";
@@ -8,6 +9,7 @@ import type { Locale } from "@/i18n/locale";
 import { readStringField } from "@/lib/security/form-validation";
 
 const switchableRoutes = new Set([
+  "/",
   "/login",
   "/register",
   "/forgot-password",
@@ -17,16 +19,28 @@ const switchableRoutes = new Set([
   "/dashboard",
 ]);
 
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function setLocalePreference(formData: FormData): Promise<void> {
   const requestedLocale = readStringField(formData, "locale");
   const requestedRoute = readStringField(formData, "route");
+  const requestedCompanyId = readStringField(formData, "company");
+  const companyId = requestedCompanyId?.trim() ?? "";
 
-  if (!isLocale(requestedLocale) || !requestedRoute || !switchableRoutes.has(requestedRoute)) {
+  if (
+    !isLocale(requestedLocale) ||
+    !requestedRoute ||
+    !switchableRoutes.has(requestedRoute) ||
+    (companyId &&
+      (requestedRoute !== "/dashboard" || !UUID_PATTERN.test(companyId)))
+  ) {
     redirect("/login?error=invalid-locale-selection");
   }
 
   const locale: Locale = requestedLocale;
   const cookieStore = await cookies();
+
   cookieStore.set("polygest-locale", locale, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -36,7 +50,11 @@ export async function setLocalePreference(formData: FormData): Promise<void> {
   });
 
   const supabase = await createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
   if (user && !authError) {
     const { error } = await supabase
       .from("users")
@@ -44,11 +62,16 @@ export async function setLocalePreference(formData: FormData): Promise<void> {
       .eq("id", user.id);
 
     if (error) {
-      // Keep language switching available via the functional cookie, while
-      // emitting only a safe error code for operational diagnosis.
-      console.error("Locale preference update failed:", { code: error.code });
+      console.error("Locale preference update failed:", {
+        code: error.code,
+      });
     }
   }
 
-  redirect(localeSwitcherPath(locale, requestedRoute));
+  const destination = localeSwitcherPath(locale, requestedRoute);
+  const companyQuery = companyId
+    ? `?company=${encodeURIComponent(companyId)}`
+    : "";
+
+  redirect(destination + companyQuery);
 }
