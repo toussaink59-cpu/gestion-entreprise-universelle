@@ -17,7 +17,72 @@
   --foreground: var(--pg-text);
 }
 
+/*
+ * Identité « terre et papier » (validée le 4 décembre 2026).
+ * Ces jetons ne changent rien tant qu'un écran n'a pas été migré : ils sont
+ * utilisés uniquement à l'intérieur d'un conteneur portant la classe
+ * `identite-terre`. Voir docs/POLYGEST_DESIGN_SYSTEM.md, section 13.
+ * Contrastes calculés (WCAG 2.2 AA) dans la documentation.
+ */
+:root {
+  --papier: #f7f1e6;
+  --surface: #fffbf3;
+  --encre: #241b14;
+  --encre-douce: #5c4e42;
+  --laterite: #a63d1f;
+  --laterite-fonce: #7e2d14;
+  --savane: #2f5d46;
+  --ocre: #8a5a00;
+  --indigo: #27386b;
+  --alerte: #b3261e;
+  /* Séparateurs décoratifs uniquement (1,25:1 sur papier : jamais pour un champ). */
+  --trait: #e3d8c6;
+  /* Bordure des champs et contrôles : 4,35:1 sur surface (seuil 3:1). */
+  --contour: #857462;
+}
+
+/*
+ * Dans un écran migré, les variables sémantiques existantes (--pg-*) prennent
+ * les valeurs de la nouvelle identité : les composants partagés (sélecteur de
+ * langue, logo, etc.) suivent sans modification et sans mélange de styles.
+ */
+.identite-terre {
+  --pg-canvas: var(--papier);
+  --pg-surface: var(--surface);
+  --pg-surface-subtle: var(--papier);
+  --pg-text: var(--encre);
+  --pg-text-muted: var(--encre-douce);
+  --pg-border: var(--trait);
+  --pg-control-border: var(--contour);
+  --pg-accent: var(--laterite);
+  --pg-accent-hover: var(--laterite-fonce);
+  --pg-focus: var(--indigo);
+  background: var(--papier);
+  color: var(--encre);
+  font-family: var(--font-texte), ui-sans-serif, system-ui, sans-serif;
+}
+
+.identite-terre h1,
+.identite-terre h2,
+.identite-terre h3 {
+  font-family: var(--font-titre), ui-sans-serif, system-ui, sans-serif;
+}
+
 @theme inline {
+  --color-papier: var(--papier);
+  --color-surface: var(--surface);
+  --color-encre: var(--encre);
+  --color-encre-douce: var(--encre-douce);
+  --color-laterite: var(--laterite);
+  --color-laterite-fonce: var(--laterite-fonce);
+  --color-savane: var(--savane);
+  --color-ocre: var(--ocre);
+  --color-indigo: var(--indigo);
+  --color-alerte: var(--alerte);
+  --color-trait: var(--trait);
+  --color-contour: var(--contour);
+  --font-titre: var(--font-titre);
+  --font-texte: var(--font-texte);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
