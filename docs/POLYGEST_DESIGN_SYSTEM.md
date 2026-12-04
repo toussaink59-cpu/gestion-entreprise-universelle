@@ -4,6 +4,8 @@
 **Produit :** logiciel de gestion multi-entreprises pour entrepreneurs, indépendants, TPE et PME.  
 **Priorité :** lisibilité, fiabilité, cohérence et efficacité des tâches quotidiennes.
 
+**Évolution du 4 décembre 2026 :** le propriétaire du produit a validé une nouvelle identité visuelle, « terre et papier » (section 13). Les écrans migrés la suivent ; les sections 2 et 3 décrivent les écrans qui ne sont pas encore migrés. Un écran n'applique jamais les deux identités à la fois.
+
 Ce document définit une direction visuelle volontairement sobre. Il doit guider les décisions d'interface sans imposer de refaire toutes les pages existantes d'un seul coup.
 
 ## 1. Direction artistique
@@ -149,6 +151,62 @@ Avant de considérer une interface terminée, vérifier :
 - [ ] Aucune donnée fictive présentée comme réelle.
 - [ ] Aucune autorisation ou règle métier reposant uniquement sur l'interface.
 - [ ] Lint, TypeScript, tests et build exécutés selon le périmètre du changement.
+
+## 13. Identité « terre et papier » (écrans migrés)
+
+**Validée par le propriétaire le 4 décembre 2026.** Elle remplace progressivement les sections 2 et 3, écran par écran. Les principes des autres sections (sobriété, accessibilité, états, formulaires, aucun emoji) restent en vigueur.
+
+### 13.1 Application sans mélange
+
+Un écran migré est enveloppé dans un conteneur portant `IDENTITE_TERRE_CLASSES` (`src/lib/fonts.ts`). Cette classe :
+- charge les polices de l'identité ;
+- redéfinit les variables sémantiques `--pg-*` avec les valeurs ci-dessous, de sorte que les composants partagés suivent sans modification ;
+- n'a aucun effet en dehors du conteneur. Une fois tous les écrans migrés, les jetons pourront être promus au niveau de `:root`.
+
+### 13.2 Palette (contrastes calculés)
+
+| Jeton | Valeur | Usage | Contraste sur `--papier` / `--surface` |
+|---|---|---|---|
+| `--papier` | `#F7F1E6` | Fond de page | — |
+| `--surface` | `#FFFBF3` | Cartes, formulaires | — |
+| `--encre` | `#241B14` | Texte principal | 15,0 / 16,4 |
+| `--encre-douce` | `#5C4E42` | Texte secondaire | 7,1 / 7,8 |
+| `--laterite` | `#A63D1F` | Action principale, liens | 5,7 / 6,2 |
+| `--laterite-fonce` | `#7E2D14` | Survol de l'action principale | 8,2 / 9,0 |
+| `--savane` | `#2F5D46` | Succès | 6,7 / 7,3 |
+| `--ocre` | `#8A5A00` | Attention | 5,3 / 5,7 |
+| `--indigo` | `#27386B` | Information, anneau de focus | 10,0 / 10,9 |
+| `--alerte` | `#B3261E` | Erreur | 5,8 / 6,3 |
+| `--trait` | `#E3D8C6` | Séparateurs décoratifs seulement | 1,25 / 1,37 |
+| `--contour` | `#857462` | Bordure des champs et contrôles | 4,35 sur `--surface` (seuil 3:1) |
+
+Le texte posé sur un bouton plein `--laterite` est `--surface` (6,2:1). `--trait` ne convient pas aux champs : c'est la raison d'être de `--contour`.
+
+Règles : un seul accent fort par écran (la latérite). Les couleurs d'état ne servent qu'aux états et sont toujours accompagnées d'un libellé. Le logo officiel (bleu nuit et orange) n'est pas modifié ; l'orange de marque ne sert jamais de texte, de lien, de bouton ni de statut (2,4:1 sur papier).
+
+### 13.3 Typographie
+
+- Titres : **Bricolage Grotesque** ; texte : **Public Sans** (licence SIL OFL 1.1, fichiers et licences dans `src/app/fonts`).
+- Fichiers **auto-hébergés** (sous-ensemble latin, environ 68 Ko au total) : aucun appel à un service tiers, ce qui convient aux connexions lentes.
+- Graisses variables, `font-display: swap`. Texte courant 14 px minimum, champs 16 px.
+- Les chiffres des montants et des tableaux utilisent `font-variant-numeric: tabular-nums`.
+
+### 13.4 Forme
+
+- Rayon de 4 à 6 px ; pas de pilules sauf pour les puces de statut.
+- Profondeur par bordures fines et aplats : pas d'ombre diffuse, pas de dégradé, pas de verre dépoli.
+- Motif signature : un liseré de losanges de 6 px, un seul par écran, jamais en fond de page.
+- Anneau de focus : 2 px `--indigo`, décalé de 2 px.
+
+### 13.5 Registre de langue
+
+Vouvoiement dans toute l'interface en français. Phrases courtes, vocabulaire de gestionnaire, erreurs qui disent quoi faire.
+
+### 13.6 Reste à faire
+
+- Mode sombre : non activé. Le logo officiel doit d'abord disposer d'une variante lisible sur fond sombre.
+- Formatage unique des montants en FCFA (`1 250 000 FCFA`, sans décimale) : à introduire avec la migration du tableau de bord.
+- Migration écran par écran : connexion et inscription, accueil, tableau de bord, clients et fournisseurs, devis, membres, e-mails.
 
 ## Références de méthode
 
