@@ -71,8 +71,34 @@ function localeInPath(pathname: string): "fr" | "en" | null {
   return null;
 }
 
+// Exact unprefixed routes that intentionally live at the root. Other single-
+// segment paths would be mistaken for a locale by the dynamic `[locale]` route.
+const unprefixedRootRoutes = new Set([
+  "dashboard",
+  "forgot-password",
+  "login",
+  "onboarding",
+  "opengraph-image",
+  "register",
+  "reset-password",
+  "robots.txt",
+  "sitemap.xml",
+  "twitter-image",
+]);
+
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+  const pathSegments = pathname.split("/").filter(Boolean);
+  if (
+    pathSegments.length === 1 &&
+    !isLocale(pathSegments[0]) &&
+    !unprefixedRootRoutes.has(pathSegments[0])
+  ) {
+    const notFoundUrl = request.nextUrl.clone();
+    notFoundUrl.pathname = "/fr/contact";
+    return NextResponse.rewrite(notFoundUrl, { status: 404 });
+  }
+
   const explicitLocale = localeInPath(pathname);
   const invitationLocale =
     pathname === "/invitations/accept"

@@ -29,7 +29,7 @@
     },
     "Register": {
       "title": "Create an account",
-      "description": "Create your PolyGest access to set up your first company workspace.",
+      "description": "Create your PolyGest access to set up your first company workspace. Free trials and online subscriptions are not available yet.",
       "fullName": "Full name",
       "fullNamePlaceholder": "Your first and last name",
       "email": "Email address",

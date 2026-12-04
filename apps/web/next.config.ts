@@ -6,7 +6,7 @@ const securityHeaders=[
 {key:"Permissions-Policy",value:"camera=(), microphone=(), geolocation=(), payment=(), usb=()"},
 {key:"Strict-Transport-Security",value:"max-age=31536000"},
 {key:"Content-Security-Policy",value:"base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"}];
-const nextConfig:NextConfig={cacheComponents:true,partialPrefetching:true,poweredByHeader:false,
+const nextConfig:NextConfig={cacheComponents:true,experimental:{globalNotFound:true},partialPrefetching:true,poweredByHeader:false,
 async redirects() {
   return [
     {
