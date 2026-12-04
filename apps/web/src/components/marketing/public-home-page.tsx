@@ -107,7 +107,7 @@ const translations: Record<Locale, LandingCopy> = {
         "Retrouvez vos clients, vos fournisseurs, vos devis, vos factures, vos dépenses et vos projets dans un même espace. Vous gardez vos informations à portée de main.",
       primary: "Créer mon compte",
       secondary: "Découvrir les fonctionnalités",
-      note: "Vos outils du quotidien, réunis pour vous simplifier la gestion.",
+      note: "L’essai gratuit et les abonnements en ligne ne sont pas encore disponibles.",
     },
     preview: {
       label: "VOTRE ESPACE DE TRAVAIL",
@@ -157,7 +157,7 @@ const translations: Record<Locale, LandingCopy> = {
         {
           title: "Suivi financier",
           description:
-            "Retrouvez vos factures et suivez les dépenses de votre entreprise.",
+            "Lorsque ces modules sont activés, préparez des brouillons de factures et consignez des dépenses. Les factures ne sont ni émises ni numérotées; enregistrer une dépense ne déclenche ni paiement, ni calcul fiscal, ni écriture comptable.",
           icon: "finance",
           items: ["Factures", "Dépenses"],
         },
@@ -233,6 +233,11 @@ const translations: Record<Locale, LandingCopy> = {
           answer:
             "Pas actuellement. Le module de facturation permet de préparer des brouillons, mais ils ne sont ni numérotés ni transmis et ne constituent pas des factures légalement utilisables. La facturation certifiée et la conformité fiscale ne sont pas encore disponibles.",
         },
+        {
+          question: "Puis-je utiliser un essai gratuit ou souscrire en ligne ?",
+          answer:
+            "Pas encore. L’essai gratuit et les abonnements en ligne ne sont pas disponibles. Les tarifs et les modalités ne sont pas publiés et aucune date de lancement n’est annoncée.",
+        },
       ],
     },
     closing: {
@@ -266,7 +271,7 @@ const translations: Record<Locale, LandingCopy> = {
         "Keep customer and supplier details, quotes, invoices, expenses and projects together in one workspace.",
       primary: "Create my account",
       secondary: "Explore the features",
-      note: "The tools you use every day, together in one place.",
+      note: "Free trials and online subscriptions are not available yet.",
     },
     preview: {
       label: "YOUR WORKSPACE",
@@ -316,7 +321,7 @@ const translations: Record<Locale, LandingCopy> = {
         {
           title: "Financial tracking",
           description:
-            "Keep your invoices together and track your business expenses.",
+            "When enabled, prepare invoice drafts and record expenses. Invoices are not issued or numbered; saving an expense does not make a payment, calculate tax, or create an accounting entry.",
           icon: "finance",
           items: ["Invoices", "Expenses"],
         },
@@ -391,6 +396,11 @@ const translations: Record<Locale, LandingCopy> = {
           question: "Can PolyGest issue legally certified invoices?",
           answer:
             "Not currently. The invoicing module allows you to prepare drafts, but they are not numbered or transmitted and are not legally usable invoices. Certified invoicing and tax compliance are not yet available.",
+        },
+        {
+          question: "Can I start a free trial or subscribe online?",
+          answer:
+            "Not yet. Free trials and online subscriptions are not available. Pricing and terms have not been published, and no launch date has been announced.",
         },
       ],
     },

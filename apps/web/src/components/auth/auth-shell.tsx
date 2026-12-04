@@ -49,7 +49,7 @@ export function AuthShell({
 
           <div className="mt-2 flex justify-center">
             <Link
-              href={localePath(locale, "/login")}
+              href={localePath(locale, "/")}
               aria-label={copy.homeLabel}
               className="inline-flex rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#087fa8]"
             >

@@ -123,6 +123,27 @@ describe("proxy locale and Supabase response handling", () => {
     ).toBe("fr");
     expect(from).not.toHaveBeenCalled();
   });
+
+  it("rewrites an unknown root-level path to the bilingual not-found page with HTTP 404", async () => {
+    configureSupabase({ claims: null });
+
+    const response = await proxy(makeRequest("/contact"));
+
+    expect(response.status).toBe(404);
+    expect(response.headers.get("x-middleware-rewrite")).toBe(
+      `${origin}/fr/contact`,
+    );
+  });
+
+  it("does not treat a known unprefixed dashboard route as an invalid locale", async () => {
+    configureSupabase({ claims: null });
+
+    const response = await proxy(makeRequest("/dashboard"));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+  });
+
   it("uses the authenticated profile preference instead of a stale visitor cookie", async () => {
     const { from } = configureSupabase({
       claims: { sub: "user-123" },

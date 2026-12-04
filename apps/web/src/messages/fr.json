@@ -29,7 +29,7 @@
     },
     "Register": {
       "title": "Créer un compte",
-      "description": "Crée ton accès PolyGest pour configurer ton premier espace d’entreprise.",
+      "description": "Crée ton accès PolyGest pour configurer ton premier espace d’entreprise. L’essai gratuit et les abonnements en ligne ne sont pas encore disponibles.",
       "fullName": "Nom complet",
       "fullNamePlaceholder": "Ton nom et prénom",
       "email": "Adresse e-mail",

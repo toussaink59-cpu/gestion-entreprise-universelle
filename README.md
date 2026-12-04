@@ -209,6 +209,8 @@ L’automatisation des paiements récurrents, les intégrations bancaires et Mob
 
 Aucun abonnement ne doit être marqué payé ou actif sur la seule base d’une déclaration non vérifiée. Les règles de période d’essai, d’expiration, de suspension et de réactivation doivent être appliquées côté serveur.
 
+Le cadrage détaillé de l’essai, des abonnements PolyGest, des paiements métier et des achats fournisseurs, avec les décisions encore ouvertes, se trouve dans [le cahier de cadrage des abonnements, paiements et achats](docs/CAHIER_CADRAGE_ABONNEMENTS_PAIEMENTS_ACHATS.md). Ce document ne vaut ni décision commerciale ni disponibilité de ces fonctions.
+
 ## 10. Gouvernance documentaire
 
 Ce README sert de **page d’orientation et de synthèse stratégique** à compter du 2 décembre 2026. Il ne remplace pas les spécifications détaillées, les contrats, les procédures de sécurité ni les preuves d’exécution.
