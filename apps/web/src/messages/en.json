@@ -90,6 +90,19 @@
         "update-failed": "The password could not be updated. Check the security requirements and try again.",
         "generic": "The password could not be changed. Please try again."
       }
+    },
+    "Aside": {
+      "title": "Your customers, quotes and expenses in one place.",
+      "intro": "PolyGest helps you follow your company’s activity day to day, in CFA francs.",
+      "listTitle": "What you will find",
+      "clientsLabel": "Customers and suppliers",
+      "clientsText": "Their contact details, gathered in a single directory.",
+      "quotesLabel": "Quotes",
+      "quotesText": "Prepared, sent, then followed until the customer replies.",
+      "expensesLabel": "Expenses",
+      "expensesText": "Recorded as they happen, with their supplier.",
+      "teamLabel": "Team",
+      "teamText": "Everyone accesses what their role allows."
     }
   },
   "Onboarding": {

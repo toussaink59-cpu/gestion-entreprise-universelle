@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { Locale } from "@/i18n/locale";
 import { localePath } from "@/i18n/locale";
+import { AuthAside } from "@/components/auth/auth-aside";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { AuthSubmitButton } from "@/components/auth/auth-submit-button";
 import {
@@ -49,6 +50,7 @@ export async function LoginPage({
   return (
     <AuthShell
       locale={locale}
+      aside={<AuthAside locale={locale} />}
       route="/login"
       copy={{
         homeLabel: shell("homeLabel"),

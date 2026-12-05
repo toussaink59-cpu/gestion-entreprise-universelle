@@ -6,40 +6,40 @@
     },
     "Login": {
       "title": "Se connecter",
-      "description": "Accède à ton espace de travail en renseignant les identifiants associés à ton compte.",
+      "description": "Accédez à votre espace de travail avec les identifiants de votre compte.",
       "email": "Adresse e-mail",
       "password": "Mot de passe",
       "emailPlaceholder": "nom@entreprise.com",
-      "passwordPlaceholder": "Ton mot de passe",
+      "passwordPlaceholder": "Votre mot de passe",
       "submit": "Se connecter",
       "pending": "Connexion en cours…",
-      "noAccount": "Tu n’as pas encore de compte ?",
+      "noAccount": "Vous n’avez pas encore de compte ?",
       "registerLink": "Créer un compte",
-      "checkEmail": "Si cette adresse peut être inscrite, un message de confirmation a été envoyé. Vérifie ta boîte de réception et tes courriers indésirables.",
+      "checkEmail": "Si cette adresse peut être inscrite, un message de confirmation a été envoyé. Vérifiez votre boîte de réception et vos courriers indésirables.",
       "errors": {
-        "missing-fields": "Renseigne ton adresse e-mail et ton mot de passe.",
+        "missing-fields": "Renseignez votre adresse e-mail et votre mot de passe.",
         "invalid-email": "Le format de l’adresse e-mail est invalide.",
         "password-too-long": "Le mot de passe dépasse la longueur maximale autorisée.",
-        "email-not-confirmed": "Cette adresse e-mail n’a pas encore été confirmée. Consulte le message reçu lors de ton inscription.",
+        "email-not-confirmed": "Cette adresse e-mail n’a pas encore été confirmée. Consultez le message reçu lors de votre inscription.",
         "invalid-credentials": "Adresse e-mail ou mot de passe incorrect.",
-        "confirmation-failed": "Le lien de confirmation est invalide ou a expiré. Recommence la procédure d’inscription ou contacte l’assistance.",
-        "generic": "La connexion n’a pas pu aboutir. Réessaie."
+        "confirmation-failed": "Le lien de confirmation est invalide ou a expiré. Recommencez la procédure d’inscription ou contactez l’assistance.",
+        "generic": "La connexion n’a pas pu aboutir. Veuillez réessayer."
       },
       "forgotPasswordLink": "Mot de passe oublié ?"
     },
     "Register": {
       "title": "Créer un compte",
-      "description": "Crée ton accès PolyGest pour configurer ton premier espace d’entreprise. L’essai gratuit et les abonnements en ligne ne sont pas encore disponibles.",
+      "description": "Créez votre accès PolyGest pour configurer votre premier espace d’entreprise. L’essai gratuit et les abonnements en ligne ne sont pas encore disponibles.",
       "fullName": "Nom complet",
-      "fullNamePlaceholder": "Ton nom et prénom",
+      "fullNamePlaceholder": "Votre nom et prénom",
       "email": "Adresse e-mail",
       "emailPlaceholder": "nom@entreprise.com",
       "password": "Mot de passe",
       "passwordPlaceholder": "8 caractères minimum",
-      "passwordHint": "Utilise au moins 8 caractères. Tu pourras ensuite configurer ton entreprise.",
+      "passwordHint": "Utilisez au moins 8 caractères. Vous pourrez ensuite configurer votre entreprise.",
       "submit": "Créer mon compte",
       "pending": "Création du compte…",
-      "haveAccount": "Tu as déjà un compte ?",
+      "haveAccount": "Vous avez déjà un compte ?",
       "loginLink": "Se connecter",
       "errors": {
         "missing-fields": "Tous les champs sont obligatoires.",
@@ -47,49 +47,62 @@
         "invalid-email": "Le format de l’adresse e-mail est invalide.",
         "password-too-long": "Le mot de passe ne doit pas dépasser 128 caractères.",
         "password-too-short": "Le mot de passe doit contenir au moins 8 caractères.",
-        "signup-failed": "Impossible de créer le compte. Vérifie les informations et réessaie.",
-        "generic": "L’inscription n’a pas pu aboutir. Réessaie."
+        "signup-failed": "Impossible de créer le compte. Vérifiez les informations et réessayez.",
+        "generic": "L’inscription n’a pas pu aboutir. Veuillez réessayer."
       }
     },
     "ForgotPassword": {
       "title": "Réinitialiser le mot de passe",
-      "description": "Indique l’adresse e-mail associée à ton compte. Si un compte peut recevoir un lien de récupération, un message sera envoyé.",
+      "description": "Indiquez l’adresse e-mail associée à votre compte. Si un compte peut recevoir un lien de récupération, un message sera envoyé.",
       "email": "Adresse e-mail",
       "emailPlaceholder": "nom@entreprise.com",
       "submit": "Envoyer le lien",
       "pending": "Envoi en cours…",
-      "checkEmail": "Si un compte est associé à cette adresse, un lien de récupération sera envoyé. Vérifie ta boîte de réception et tes courriers indésirables.",
+      "checkEmail": "Si un compte est associé à cette adresse, un lien de récupération sera envoyé. Vérifiez votre boîte de réception et vos courriers indésirables.",
       "loginLink": "Retour à la connexion",
       "errors": {
-        "missing-email": "Renseigne ton adresse e-mail.",
+        "missing-email": "Renseignez votre adresse e-mail.",
         "invalid-email": "Le format de l’adresse e-mail est invalide.",
-        "generic": "La demande n’a pas pu être traitée. Réessaie."
+        "generic": "La demande n’a pas pu être traitée. Veuillez réessayer."
       }
     },
     "ResetPassword": {
       "title": "Choisir un nouveau mot de passe",
-      "description": "Définis un nouveau mot de passe pour sécuriser ton compte PolyGest.",
+      "description": "Définissez un nouveau mot de passe pour sécuriser votre compte PolyGest.",
       "password": "Nouveau mot de passe",
       "passwordPlaceholder": "8 caractères minimum",
       "confirmPassword": "Confirmer le nouveau mot de passe",
-      "confirmPasswordPlaceholder": "Saisis à nouveau le mot de passe",
-      "passwordHint": "Utilise au moins 8 caractères. Les règles de sécurité du compte restent appliquées par Supabase.",
+      "confirmPasswordPlaceholder": "Saisissez à nouveau le mot de passe",
+      "passwordHint": "Utilisez au moins 8 caractères. Les règles de sécurité du compte restent appliquées par Supabase.",
       "submit": "Enregistrer le nouveau mot de passe",
       "pending": "Mise à jour en cours…",
-      "success": "Ton mot de passe a été mis à jour.",
-      "successDescription": "Tu peux maintenant accéder à ton espace de travail.",
+      "success": "Votre mot de passe a été mis à jour.",
+      "successDescription": "Vous pouvez maintenant accéder à votre espace de travail.",
       "continue": "Continuer vers PolyGest",
-      "invalidSession": "Cette session de récupération est invalide ou a expiré. Demande un nouveau lien de récupération.",
+      "invalidSession": "Cette session de récupération est invalide ou a expiré. Demandez un nouveau lien de récupération.",
       "requestNewLink": "Demander un nouveau lien",
       "errors": {
-        "missing-fields": "Renseigne les deux champs.",
+        "missing-fields": "Renseignez les deux champs.",
         "password-too-short": "Le mot de passe doit contenir au moins 8 caractères.",
         "password-too-long": "Le mot de passe ne doit pas dépasser 128 caractères.",
         "password-mismatch": "Les deux mots de passe ne correspondent pas.",
-        "invalid-session": "La session de récupération est invalide ou a expiré. Demande un nouveau lien.",
-        "update-failed": "Le mot de passe n’a pas pu être mis à jour. Vérifie les règles de sécurité et réessaie.",
-        "generic": "La modification n’a pas pu aboutir. Réessaie."
+        "invalid-session": "La session de récupération est invalide ou a expiré. Demandez un nouveau lien.",
+        "update-failed": "Le mot de passe n’a pas pu être mis à jour. Vérifiez les règles de sécurité et réessayez.",
+        "generic": "La modification n’a pas pu aboutir. Veuillez réessayer."
       }
+    },
+    "Aside": {
+      "title": "Vos clients, vos devis et vos dépenses au même endroit.",
+      "intro": "PolyGest vous aide à suivre l’activité de votre entreprise au quotidien, en francs CFA.",
+      "listTitle": "Ce que vous y trouvez",
+      "clientsLabel": "Clients et fournisseurs",
+      "clientsText": "Leurs coordonnées, réunies dans un seul carnet.",
+      "quotesLabel": "Devis",
+      "quotesText": "Préparés, transmis, puis suivis jusqu’à la réponse du client.",
+      "expensesLabel": "Dépenses",
+      "expensesText": "Enregistrées au fil de l’eau, avec leur fournisseur.",
+      "teamLabel": "Équipe",
+      "teamText": "Chacun accède à ce que son rôle autorise."
     }
   },
   "Onboarding": {
