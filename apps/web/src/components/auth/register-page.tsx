@@ -2,6 +2,7 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { localePath, type Locale } from "@/i18n/locale";
+import { AuthAside } from "@/components/auth/auth-aside";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { AuthSubmitButton } from "@/components/auth/auth-submit-button";
 import {
@@ -42,6 +43,7 @@ export async function RegisterPage({
   return (
     <AuthShell
       locale={locale}
+      aside={<AuthAside locale={locale} />}
       route="/register"
       copy={{
         homeLabel: shell("homeLabel"),

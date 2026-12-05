@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/locale";
 import { localePath, postAuthDestination } from "@/i18n/locale";
 import { createClient } from "@/lib/supabase/server";
+import { AuthAside } from "@/components/auth/auth-aside";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { AuthSubmitButton } from "@/components/auth/auth-submit-button";
 import {
@@ -55,6 +56,7 @@ export async function ResetPasswordPage({
   return (
     <AuthShell
       locale={locale}
+      aside={<AuthAside locale={locale} />}
       route="/reset-password"
       copy={{
         homeLabel: shell("homeLabel"),

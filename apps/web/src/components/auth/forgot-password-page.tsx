@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { Locale } from "@/i18n/locale";
 import { localePath } from "@/i18n/locale";
+import { AuthAside } from "@/components/auth/auth-aside";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { AuthSubmitButton } from "@/components/auth/auth-submit-button";
 import { AUTH_ERROR_CLASS, AUTH_FIELD_CLASS, AUTH_FIELD_LABEL_CLASS, AUTH_LINK_CLASS, AUTH_STATUS_CLASS } from "@/components/auth/auth-styles";
@@ -28,6 +29,7 @@ export async function ForgotPasswordPage({
   return (
     <AuthShell
       locale={locale}
+      aside={<AuthAside locale={locale} />}
       route="/forgot-password"
       copy={{ homeLabel: shell("homeLabel"), languageLabel: shell("languageLabel") }}
       title={t("title")}

@@ -62,6 +62,59 @@
   font-family: var(--font-texte), ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Focus visible : anneau indigo de 2 px, décalé de 2 px, sur tout élément interactif. */
+.identite-terre :focus-visible {
+  outline: 2px solid var(--indigo);
+  outline-offset: 2px;
+}
+
+/*
+ * Avis (erreur, information) : filet coloré, icône et texte. L'icône évite de
+ * transmettre l'état par la couleur seule ; le texte reste en encre (16:1).
+ */
+.identite-terre .avis {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border: 1px solid var(--trait);
+  border-left-width: 4px;
+  border-radius: 5px;
+  background: var(--surface);
+  padding: 0.875rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  color: var(--encre);
+}
+
+.identite-terre .avis::before {
+  content: "";
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.125rem;
+  background-color: currentColor;
+  -webkit-mask: var(--avis-icone) center / contain no-repeat;
+  mask: var(--avis-icone) center / contain no-repeat;
+}
+
+.identite-terre .avis-erreur {
+  border-left-color: var(--alerte);
+  --avis-icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' y1='8' x2='12' y2='12'/%3E%3Cline x1='12' y1='16' x2='12.01' y2='16'/%3E%3C/svg%3E");
+}
+
+.identite-terre .avis-erreur::before {
+  color: var(--alerte);
+}
+
+.identite-terre .avis-info {
+  border-left-color: var(--indigo);
+  --avis-icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' y1='16' x2='12' y2='12'/%3E%3Cline x1='12' y1='8' x2='12.01' y2='8'/%3E%3C/svg%3E");
+}
+
+.identite-terre .avis-info::before {
+  color: var(--indigo);
+}
+
 .identite-terre h1,
 .identite-terre h2,
 .identite-terre h3 {
